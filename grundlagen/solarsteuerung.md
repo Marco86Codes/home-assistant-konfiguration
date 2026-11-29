@@ -146,7 +146,12 @@ PV Zendure 1 = PV-Eingang 1 + PV-Eingang 2 von Zendure 1
 PV Zendure 2 = PV-Eingang 1 + PV-Eingang 2 von Zendure 2
 ```
 
-Sensoren für die Summe der jeweils zwei PV-Eingänge: `sensor.zendure_1_pv_leistung`, `sensor.zendure_2_pv_leistung`. Für die maximale AC-Leistung werden zusätzlich die Gerätewerte `sensor.solarflow_800_plus_1_pv_power` und `sensor.solarflow_800_plus_2_pv_power` verwendet.
+Sensoren für die Summe der jeweils zwei PV-Eingänge:
+
+- `sensor.zendure_1_pv_leistung` – Gesamtleistung der beiden PV-Eingänge von Zendure 1.
+- `sensor.zendure_2_pv_leistung` – Gesamtleistung der beiden PV-Eingänge von Zendure 2.
+
+Diese Summensensoren werden sowohl für die Berechnung der maximalen AC-Leistung als auch für die dynamische Leistungsaufteilung verwendet.
 
 ### Freigegebene Batterieleistung
 
@@ -167,12 +172,17 @@ Die maximal **freigegebene** AC-Leistung berücksichtigt die PV-Leistung, den Ba
 
 | Bedingung | PV-Reserve | Maximale AC-Leistung |
 |---|---|---|
-| Batterie-SoC **unter** dem tatsächlich im Gerät eingestellten Mindest-SoC | 100 % | `0 W` |
-| Batterie-SoC mindestens auf dem eingestellten, aber **unter** dem geplanten Mindest-SoC | `min((geplanter Mindest-SoC − Batterie-SoC) × 20 %, 100 %)` | `0 W` |
-| Batterie-SoC **gleich** dem höheren Wert aus geplantem und eingestelltem Mindest-SoC | Abhängig vom geplanten Mindest-SoC | `0 W` |
+| Batterie-SoC **unter** dem tatsächlich eingestellten Geräte-Mindest-SoC | 100 % | `0 W` |
+| Batterie-SoC **unter** dem geplanten Mindest-SoC, aber mindestens auf Höhe des eingestellten Geräte-Mindest-SoC | 20 % je fehlendem Prozentpunkt, maximal 100 % | `min(PV × (1 − PV-Reserve / 100), 800 W)` |
+| Batterie-SoC **gleich** dem höheren Wert aus geplantem und eingestelltem Mindest-SoC, ohne PV-Leistung | 0 % | `0 W` |
+| Batterie-SoC **gleich** dem höheren Wert aus geplantem und eingestelltem Mindest-SoC, mit PV-Leistung | 0 % | `min(PV, 800 W)` |
 | Batterie-SoC **über** dem höheren Wert aus geplantem und eingestelltem Mindest-SoC | 0 % | `min(PV + 600 W, 800 W)` |
 
-Die Grenze beträgt **800 W je Gerät**. Pro Prozentpunkt unter dem geplanten Mindest-SoC werden **20 % der PV-Leistung reserviert**, höchstens 100 %. Solange eine PV-Reserve aktiv ist, wird keine zusätzliche Batterieleistung zur maximalen AC-Leistung addiert. Unterhalb des tatsächlich eingestellten Mindest-SoC beträgt die PV-Reserve unabhängig vom geplanten Wert **100 %**. Die maximale AC-Leistung beträgt grundsätzlich **0 W**, solange der Batterie-SoC nicht über dem höheren Wert aus geplantem und eingestelltem Mindest-SoC liegt.
+Die Grenze beträgt **800 W je Gerät**. Pro Prozentpunkt unter dem geplanten Mindest-SoC werden **20 % der PV-Leistung reserviert**, höchstens 100 %. Unterhalb des tatsächlich eingestellten Mindest-SoC beträgt die PV-Reserve unabhängig vom geplanten Wert **100 %**.
+
+Die zusätzliche Batterieleistung von **600 W** wird erst freigegeben, wenn der Batterie-SoC über dem höheren Wert aus geplantem und eingestelltem Mindest-SoC liegt.
+
+Eine wichtige Ausnahme besteht beim **genauen Erreichen des wirksamen Mindest-SoC**: Bereits vorhandene PV-Leistung kann dann unmittelbar zur AC-Ausgabe verwendet werden. Ohne PV-Leistung bleibt die maximale AC-Leistung bei `0 W`. Der Akku muss somit nicht erst den nächsten Prozentpunkt erreichen, damit vorhandene Solarleistung genutzt werden kann.
 
 ### Statusanzeige der PV-Begrenzung
 
@@ -190,13 +200,14 @@ Zwei separate Sensoren dienen ausschließlich der Statusanzeige im Dashboard:
 
 Die numerischen Sensoren steuern die Berechnung der maximal freigegebenen AC-Leistung. Die Anzeigesensoren beeinflussen die Regelung nicht. Eine angezeigte PV-Reserve bezeichnet keine bestätigte tatsächliche Akkuladeleistung.
 
-| Beispiel je Gerät | PV | Batterie-SoC / geplant | Batteriefreigabe | Maximale AC-Leistung |
-|---|---:|---:|---:|---:|
-| Entladung erlaubt | 350 W | 45 % / 15 % | 600 W | 800 W |
-| Mindest-SoC erreicht | 350 W | 15 % / 15 % | 0 W | 0 W |
-| Mindest-SoC unterschritten | 350 W | 12 % / 15 % | 0 W | 0 W |
+| Beispiel je Gerät | PV | Batterie-SoC / geplant | Batteriefreigabe | PV-Reserve | Maximale AC-Leistung |
+|---|---:|---:|---:|---:|---:|
+| Entladung erlaubt | 350 W | 45 % / 15 % | 600 W | 0 % | 800 W |
+| Mindest-SoC genau erreicht | 350 W | 15 % / 15 % | 0 W | 0 % | 350 W |
+| Unter geplantem Mindest-SoC | 350 W | 12 % / 15 % | 0 W | 60 % | 140 W |
+| Unter eingestelltem Geräte-Mindest-SoC | 350 W | 9 % / 15 % | 0 W | 100 % | 0 W |
 
-Die Beispiele setzen einen tatsächlich eingestellten Mindest-SoC von **10 %** voraus. Bei 12 % aktuellem und 15 % geplantem SoC beträgt die PV-Reserve **60 %**. Liegt der tatsächliche SoC dagegen unter dem eingestellten Geräteminimum, werden **100 %** reserviert.
+Die Beispiele setzen einen tatsächlich eingestellten Mindest-SoC von **10 %** voraus. Bei 12 % aktuellem und 15 % geplantem SoC beträgt die PV-Reserve **60 %**. Die verbleibenden **40 % der PV-Leistung** können zur AC-Ausgabe verwendet werden. Liegt der tatsächliche SoC unter dem eingestellten Gerätemminimum, werden **100 %** der PV-Leistung reserviert und die AC-Ausgabe gesperrt.
 
 Sensoren: `sensor.zendure_1_maximale_ac_leistung`, `sensor.zendure_2_maximale_ac_leistung`.
 
@@ -367,9 +378,9 @@ Die Steuerung unterscheidet bewusst zwischen:
 - **Geplantem Mindest-SoC:** Von Home Assistant berechnete Grenze; wird **sofort** bei der Leistungsberechnung berücksichtigt.
 - **Eingestelltem Mindest-SoC:** Tatsächlicher Grenzwert im Zendure-Gerät; wird erst übertragen, wenn die Übernahmebedingungen erfüllt sind.
 
-Für die Freigabe der Batterie- und AC-Leistung ist immer der **höhere der beiden Mindest-SoC-Werte** maßgeblich.
+Für die Freigabe der zusätzlichen Batterieleistung ist immer der **höhere der beiden Mindest-SoC-Werte** maßgeblich. Bei der AC-Ausgabe wird zusätzlich zwischen dem geplanten und dem tatsächlich eingestellten Mindest-SoC unterschieden: Unterhalb des eingestellten Geräte-Mindest-SoC ist die AC-Leistung gesperrt. Unterhalb des geplanten Mindest-SoC, aber mindestens auf Höhe des eingestellten Geräte-Mindest-SoC, kann der nicht reservierte Teil der PV-Leistung weiterhin ausgegeben werden.
 
-Der Grund: Wird der geplante Mindest-SoC beispielsweise von **10 % auf 15 %** erhöht, während der Akku erst **12 %** erreicht hat, soll eine sofortige Änderung am Gerät keine unerwünschte Nachladung aus dem Stromnetz auslösen. Home Assistant berücksichtigt die höhere Reserve bereits, wartet mit der Geräteübernahme aber auf ausreichenden SoC.
+Der Grund: Wird der geplante Mindest-SoC beispielsweise von **10 % auf 15 %** erhöht, während der Akku erst **12 %** erreicht hat, soll die höhere Mindestgrenze nicht sofort am Gerät gesetzt werden. So wird vermieden, dass das Zendure-Gerät den Akku möglicherweise unerwünscht aus dem Stromnetz nachlädt. Stattdessen berücksichtigt Home Assistant die höhere Batteriereserve bereits in der Leistungsberechnung. Die zusätzliche Batterieentladung wird gesperrt und ein Teil der vorhandenen PV-Leistung für die Ladung reserviert. Der Akku kann dadurch zunächst durch Solarenergie weitergeladen werden. Erst wenn er mindestens **15 %** erreicht hat, wird der neue Mindest-SoC an das Zendure-Gerät übertragen.
 
 ## Mindest-SoC-Übernahme
 
@@ -387,7 +398,7 @@ Nur dann wird der geplante Wert an das betreffende Gerät übertragen. Unterschi
 
 **Beispiel 1:** Aktueller SoC **40 %**, bisheriges Minimum **10 %**, neues geplantes Minimum **15 %**. Die Übertragung ist zulässig; die Leistungsberechnung berücksichtigt die neue Grenze bereits.
 
-**Beispiel 2:** Aktueller SoC **12 %**, bisheriges Minimum **10 %**, neues geplantes Minimum **15 %**. Die Geräteübernahme wartet. Die zusätzliche Batteriefreigabe und die maximale AC-Leistung betragen bereits **0 W**, da der aktuelle SoC unter dem höheren der beiden Mindest-SoC-Werte liegt. Die berechnete PV-Reserve beträgt weiterhin **60 %**. Sobald der Akku mindestens **15 %** erreicht, darf die Übertragung erfolgen.
+**Beispiel 2:** Aktueller SoC **12 %**, bisheriges Minimum **10 %**, neues geplantes Minimum **15 %**. Die Geräteübernahme wartet. Die zusätzliche Batteriefreigabe beträgt bereits **0 W**, da der aktuelle SoC unter dem höheren der beiden Mindest-SoC-Werte liegt. Die berechnete PV-Reserve beträgt **60 %**. Die verbleibenden **40 % der PV-Leistung** können weiterhin zur AC-Ausgabe verwendet werden. Sobald der Akku mindestens **15 %** erreicht, darf die Übertragung erfolgen.
 
 ### Sinkende Bewölkung: Mindest-SoC senken
 
@@ -414,11 +425,11 @@ Die Batterie-SoCs und PV-Leistungen bleiben im Beispiel unverändert; der tatsä
 | Batterie-SoC | 12 % | 20 % |
 | PV-Leistung | 100 W | 200 W |
 | **AC-Maximum bei geplantem Mindest-SoC 10 %** | **700 W** | **800 W** |
-| **AC-Maximum bei geplantem Mindest-SoC 15 %** | **0 W** | **800 W** |
+| **AC-Maximum bei geplantem Mindest-SoC 15 %** | **40 W** | **800 W** |
 
-Bei einem AC-Gesamtbedarf von **600 W** ergibt sich bei 10 % geplantem Mindest-SoC ein Gerätegewicht von 138,4 für Zendure 1 und 392 für Zendure 2. Nach dem SoC-Ausgleich von −8 Prozentpunkten erhält Zendure 1 ungefähr **18,09 %** und Zendure 2 **81,91 %** des Bedarfs.
+Bei einem AC-Gesamtbedarf von **600 W** ergibt sich bei 10 % geplantem Mindest-SoC ein Gerätegewicht von 138,4 für Zendure 1 und 392 für Zendure 2. Nach dem SoC-Ausgleich von −8 Prozentpunkten erhält Zendure 1 ungefähr **18,11 %** und Zendure 2 **81,89 %** des Bedarfs.
 
-Nach der Erhöhung auf 15 % liegt Zendure 1 mit 12 % SoC unter dem neuen geplanten Minimum. Trotz einer berechneten PV-Reserve von 60 % beträgt seine maximale AC-Leistung 0 W. Zendure 2 übernimmt bei ausreichendem Gerätemaximum den gesamten Bedarf. Die neue Grenze wirkt sofort, auch wenn sie noch nicht an Zendure 1 übertragen wurde.
+Nach der Erhöhung auf 15 % liegt Zendure 1 mit 12 % SoC unter dem neuen geplanten Minimum. Die PV-Reserve beträgt 60 %. Von den 100 W PV-Leistung bleiben somit **40 W für die AC-Ausgabe** verfügbar. Die zusätzliche Batteriefreigabe beträgt 0 W. Zendure 2 übernimmt den verbleibenden Bedarf, soweit sein Gerätemaximum dies erlaubt. Die neue Grenze wirkt sofort, auch wenn sie noch nicht an Zendure 1 übertragen wurde.
 
 ## Besonderheiten der gewählten Steuerung
 
@@ -431,6 +442,7 @@ Die wesentlichen Entscheidungen sind:
 - **Gesamtbedarf auf 900 W begrenzt:** Die eigene Steuerung fordert nicht mehr an.
 - **Wetterabhängige Reserve:** Geplanter Mindest-SoC von 10 oder 15 %.
 - **Dynamische PV-Reserve von 0 bis 100 %:** Unter geplantem Mindest-SoC wird pro Prozentpunkt 20 % PV-Leistung reserviert; unter dem tatsächlich eingestellten Geräteminimum 100 %.
+- **PV-Nutzung bei erreichtem Mindest-SoC:** Vorhandene PV-Leistung kann bereits bei genau erreichtem Mindest-SoC zur AC-Ausgabe verwendet werden. Die zusätzliche Batterieleistung bleibt dabei gesperrt.
 - **Geräteweise Begrenzung der AC-Sollwerte:** Kein Sollwert über dem rechnerisch freigegebenen Gerätemaximum.
 - **Geplanter und eingestellter Mindest-SoC getrennt:** Neue Reserven wirken sofort auf die Leistungsberechnung; die Geräteübernahme kann warten.
 - **Unabhängige Mindest-SoC-Übernahme:** Unterschiedliche Akkuladestände werden einzeln geprüft.
@@ -439,7 +451,9 @@ Die wesentlichen Entscheidungen sind:
 
 Bei steigender Hauslast erhöht sich der AC-Gesamtbedarf bis zur 900-W-Grenze; bei sinkender Last reduziert er sich. Änderungen der PV-Leistung, der nutzbaren SoC-Reserve und der SoC-Differenz beeinflussen die prozentuale Gewichtung. Die maximal freigegebenen AC-Leistungen begrenzen die Zuteilung. Kann ein Gerät seinen gewichteten Anteil nicht vollständig liefern, übernimmt das andere die Differenz, soweit dessen Leistungsgrenze dies erlaubt.
 
-Erreicht ein Akku den höheren Wert aus geplantem und tatsächlich eingestelltem Mindest-SoC, entfallen sowohl die zusätzliche Batteriefreigabe als auch die maximale AC-Leistung. Beide betragen dann **0 W**. Die dynamische PV-Reserve wird weiterhin berechnet, führt jedoch erst bei ausreichendem Batterie-SoC zu einer AC-Freigabe. Der andere Zendure kann entsprechend mehr übernehmen, soweit dessen eigenes Maximum und der gemeinsame Bedarf dies zulassen.
+Erreicht ein Akku genau den höheren Wert aus geplantem und tatsächlich eingestelltem Mindest-SoC, bleibt die zusätzliche Batteriefreigabe bei **0 W**. Bereits vorhandene PV-Leistung kann jedoch weiterhin zur AC-Ausgabe verwendet werden. Ohne PV-Leistung beträgt auch die maximale AC-Leistung **0 W**.
+
+Erst wenn der SoC über dem wirksamen Mindestwert liegt, wird zusätzlich die Batterieleistung von **600 W** freigegeben. Der andere Zendure kann entsprechend mehr übernehmen, soweit dessen eigenes Maximum und der gemeinsame Bedarf dies zulassen.
 
 Parallel kann die Wetterberechnung die geplanten Mindest-SoC-Werte ändern und so unmittelbar neue AC-Sollwerte auslösen.
 

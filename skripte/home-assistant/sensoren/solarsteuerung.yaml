@@ -126,10 +126,10 @@ template:
           {% set geplant = states('input_number.zendure_1_neuer_min_soc') | float(0) %}
           {% set eingestellt = states('number.solarflow_800_plus_1_min_soc') | float(0) %}
           {% set min_soc = [geplant, eingestellt] | max %}
-          {% set pv = states('sensor.solarflow_800_plus_1_pv_power') | float(0) %}
+          {% set pv = states('sensor.zendure_1_pv_leistung') | float(0) %}
           {% set reserve = states('sensor.zendure_1_pv_begrenzung') | float(0) %}
           {% set batterie = states('sensor.zendure_1_maximale_batterieleistung') | float(0) %}
-          {% if soc <= min_soc %}
+          {% if soc < eingestellt or (soc == min_soc and pv == 0) %}
             0
           {% elif reserve > 0 %}
             {{ [pv * (1 - reserve / 100), 800] | min | round(0) }}
@@ -265,10 +265,10 @@ template:
           {% set geplant = states('input_number.zendure_2_neuer_min_soc') | float(0) %}
           {% set eingestellt = states('number.solarflow_800_plus_2_min_soc') | float(0) %}
           {% set min_soc = [geplant, eingestellt] | max %}
-          {% set pv = states('sensor.solarflow_800_plus_2_pv_power') | float(0) %}
+          {% set pv = states('sensor.zendure_2_pv_leistung') | float(0) %}
           {% set reserve = states('sensor.zendure_2_pv_begrenzung') | float(0) %}
           {% set batterie = states('sensor.zendure_2_maximale_batterieleistung') | float(0) %}
-          {% if soc <= min_soc %}
+          {% if soc < eingestellt or (soc == min_soc and pv == 0) %}
             0
           {% elif reserve > 0 %}
             {{ [pv * (1 - reserve / 100), 800] | min | round(0) }}
