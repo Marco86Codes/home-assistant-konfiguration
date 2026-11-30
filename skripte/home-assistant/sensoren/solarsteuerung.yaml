@@ -214,9 +214,10 @@ template:
       - name: "Zendure 1 PV Begrenzung Anzeige"
         unique_id: zendure_1_pv_begrenzung_anzeige
         state: >
-          {% set leistung = states('sensor.solarflow_800_plus_1_output_home_power') | float(0) %}
+          {% set pv = states('sensor.zendure_1_pv_leistung') | float(0) %}
           {% set limit = states('sensor.zendure_1_pv_begrenzung') | float(0) %}
-          {% if leistung == 0 or limit == 0 %}
+
+          {% if pv <= 0 or limit <= 0 %}
             Inaktiv
           {% else %}
             Aktiv: {{ limit | round(0) | int }} %
@@ -332,9 +333,10 @@ template:
       - name: "Zendure 2 PV Begrenzung Anzeige"
         unique_id: zendure_2_pv_begrenzung_anzeige
         state: >
-          {% set leistung = states('sensor.solarflow_800_plus_2_output_home_power') | float(0) %}
+          {% set pv = states('sensor.zendure_2_pv_leistung') | float(0) %}
           {% set limit = states('sensor.zendure_2_pv_begrenzung') | float(0) %}
-          {% if leistung == 0 or limit == 0 %}
+
+          {% if pv <= 0 or limit <= 0 %}
             Inaktiv
           {% else %}
             Aktiv: {{ limit | round(0) | int }} %

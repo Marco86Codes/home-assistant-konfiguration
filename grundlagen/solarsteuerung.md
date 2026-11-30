@@ -195,8 +195,8 @@ Zwei separate Sensoren dienen ausschließlich der Statusanzeige im Dashboard:
 
 | Sensor | Anzeige |
 |---|---|
-| `sensor.zendure_1_pv_begrenzung_anzeige` | `Inaktiv` bei 0 W tatsächlicher AC-Ausgangsleistung oder 0 % PV-Reserve; sonst `Aktiv: XX %` |
-| `sensor.zendure_2_pv_begrenzung_anzeige` | `Inaktiv` bei 0 W tatsächlicher AC-Ausgangsleistung oder 0 % PV-Reserve; sonst `Aktiv: XX %` |
+| `sensor.zendure_1_pv_begrenzung_anzeige` | `Inaktiv` bei 0 W PV-Leistung oder 0 % PV-Reserve; sonst `Aktiv: XX %` |
+| `sensor.zendure_2_pv_begrenzung_anzeige` | `Inaktiv` bei 0 W PV-Leistung oder 0 % PV-Reserve; sonst `Aktiv: XX %` |
 
 Die numerischen Sensoren steuern die Berechnung der maximal freigegebenen AC-Leistung. Die Anzeigesensoren beeinflussen die Regelung nicht. Eine angezeigte PV-Reserve bezeichnet keine bestätigte tatsächliche Akkuladeleistung.
 
