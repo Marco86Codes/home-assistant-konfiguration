@@ -12,10 +12,10 @@ Nicht benötigte Bestandteile können entfallen, sofern der Gerätename weiterhi
 
 Beispiele:
 
-- `Kontakt_Fenster_Raum1_klein`
 - `Kontakt_Fenster_Raum1_gross`
-- `Vibration_Raum2`
+- `Kontakt_Fenster_Raum1_klein`
 - `Temperatur_Raum3`
+- `Vibration_Raum2`
 
 > [!WICHTIG]
 > Gerätename und Entitäts-ID sind unterschiedliche Bezeichnungen.
@@ -29,8 +29,6 @@ Anschließend werden die Entitäten des Geräts geprüft. Über das jeweilige Ge
 Die Entitäts-IDs sollen sich am festgelegten Gerätenamen orientieren und dadurch eindeutig zugeordnet werden können.
 
 Werden Entitäts-IDs erst später geändert, können bereits vorhandene Automationen, Skripte, Dashboards oder andere Verknüpfungen auf die bisherigen Entitäts-IDs verweisen und dadurch nicht mehr wie vorgesehen funktionieren.
-
-Anpassungen an Geräte- und Entitätsnamen werden über das jeweilige Gerät in Home Assistant vorgenommen.
 
 ## Eingebundene Hardware
 

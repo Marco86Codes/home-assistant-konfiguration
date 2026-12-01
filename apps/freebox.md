@@ -15,8 +15,6 @@ Die Freebox wird über die native Integration von Home Assistant eingerichtet.
 3. Den Einrichtungsdialog abschließen und gegebenenfalls die erforderliche Autorisierung an der Freebox bestätigen.
 4. Prüfen, ob die Freebox und die benötigten Geräte in Home Assistant verfügbar sind.
 
-Eine zusätzliche Home-Assistant-App ist dafür nicht erforderlich.
-
 ## Konfiguration
 
 ### Automatische Aktivierung neuer Geräte
@@ -38,15 +36,6 @@ Bei künftig neu erkannten Geräten wird ebenfalls geprüft, ob sie für Home As
 Die Integration wird zur Anzeige und Verwaltung der in Home Assistant benötigten Freebox- und Netzwerkgeräteinformationen eingesetzt.
 
 Die Verwaltung der **festen DHCP-Zuweisungen** erfolgt weiterhin direkt in der Freebox. Die Freebox-Integration ersetzt diese Routerkonfiguration nicht.
-
-## Funktionsprüfung
-
-Nach der Einrichtung sollte geprüft werden, ob:
-
-- die Freebox-Integration ohne Fehler geladen wird,
-- die benötigten Geräte und Entitäten verfügbar sind,
-- die automatische Aktivierung neuer Geräte deaktiviert bleibt,
-- nicht relevante Geräte weiterhin deaktiviert sind.
 
 ## Nützliche Links & Quellen
 

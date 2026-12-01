@@ -15,9 +15,6 @@ Die **Flex Table Card** wird über den **Home Assistant Marketplace** beziehungs
 4. Prüfen, ob die Frontend-Ressource eingebunden wurde; falls erforderlich, die Dashboard-Oberfläche neu laden.
 5. Die Karte im Dashboard mit `type: custom:flex-table-card` verwenden.
 
-> [!WICHTIG]
-> Die Flex Table Card ist eine **benutzerdefinierte Dashboard-Karte** und keine eigenständige Home-Assistant-App oder Geräteintegration. Die benötigten Entitäten müssen bereits in Home Assistant vorhanden sein.
-
 ## Verwendung
 
 Im Dashboard **Netzwerk** werden vier Flex-Table-Tabellen verwendet:
@@ -76,7 +73,7 @@ Die Farbregeln sind Teil der Dashboard-Konfiguration und nicht der Installation 
 
 ## Konfiguration und Hinweise
 
-Die vollständigen Kartenkonfigurationen stehen in `dashboard.yaml` innerhalb der Ansicht `netzwerk`.
+Die Kartenkonfiguration wird zentral in der Netzwerkansicht des Dashboards verwaltet.
 
 Die Auswahl über Muster wie `sensor.kontakt*_battery` hängt von den tatsächlichen Entitäts-IDs ab. Bei umbenannten Entitäten müssen die Filter gegebenenfalls angepasst werden. Bei fehlenden Tabelleninhalten zuerst die Entitätsverfügbarkeit und anschließend die Filter prüfen.
 
@@ -86,6 +83,7 @@ Die Auswahl über Muster wie `sensor.kontakt*_battery` hängt von den tatsächli
 
 ## 🔗 Verwendung & Verknüpfungen
 
+- [card-mod](card-mod.md) – CSS-Anpassungen für Tabellen und zustandsabhängige Darstellung
 - [Dashboard](../grundlagen/dashboard.md) – allgemeiner Aufbau und verwendete Dashboard-Tools
 - [Home Assistant – dashboard.yaml](../skripte/home-assistant/dashboard.yaml) – vollständige Dashboard-Konfiguration
 

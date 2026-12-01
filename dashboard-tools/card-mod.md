@@ -9,9 +9,6 @@ Die Erweiterung ermöglicht die Anpassung der Darstellung über CSS und Home-Ass
 
 **card-mod** wurde über den Home Assistant Marketplace installiert.
 
-> [!WICHTIG]
-> card-mod ist eine benutzerdefinierte Erweiterung für Dashboard-Karten. Es handelt sich nicht um eine eigenständige Home-Assistant-App oder Geräteintegration.
-
 ## Verwendung
 
 card-mod wird verwendet, um das Erscheinungsbild von Dashboard-Karten individuell anzupassen.
@@ -44,10 +41,9 @@ Die CSS- und Template-Anpassungen sind Bestandteil der zentralen `dashboard.yaml
 
 Dort werden die individuellen Darstellungsregeln und zustandsabhängigen Formatierungen festgelegt.
 
-## 🔗 Verwendung & Verknüpfungen
+## Nützliche Links & Quellen
 
-- [Dashboard](../grundlagen/dashboard.md) – allgemeiner Aufbau und verwendete Dashboard-Tools
-- [Home Assistant – dashboard.yaml](../skripte/home-assistant/dashboard.yaml) – vollständige Dashboard-Konfiguration
+- [card-mod – GitHub](https://github.com/thomasloven/lovelace-card-mod) – offizielles Projekt-Repository und Dokumentation
 
 ## 🔗 Verwendung & Verknüpfungen
 

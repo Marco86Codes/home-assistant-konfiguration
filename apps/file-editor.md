@@ -30,8 +30,6 @@ Dies erleichtert insbesondere die Bearbeitung auf Smartphones und Tablets, ohne 
 
 Nach Änderungen an YAML-Dateien muss je nach Konfiguration die entsprechende Integration oder Automation neu geladen beziehungsweise Home Assistant neu gestartet werden.
 
-Der Aufbau der Home-Assistant-Konfiguration und die Einbindung zusätzlicher YAML-Dateien sind zentral in der Grundlagen-Dokumentation beschrieben.
-
 ## Funktionstest
 
 Die App **File editor** wurde erfolgreich gestartet und ist über die Home-Assistant-Seitenleiste erreichbar.

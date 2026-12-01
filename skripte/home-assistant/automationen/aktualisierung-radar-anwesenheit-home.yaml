@@ -1,3 +1,4 @@
+# Anonymisiertes Beispiel – Entitäten an die eigene Installation anpassen.
 alias: Aktualisierung Radar Anwesenheit Home
 description: >-
   Aktualisiert den Radar-Anwesenheitsstatus mit Zeitverzögerung.
@@ -38,7 +39,7 @@ actions:
             entity_id: binary_sensor.radar_person5_presence
             state: "on"
         sequence:
-          - delay: "00:10:00"
+          - delay: "00:01:00"
           - condition: state
             entity_id: binary_sensor.radar_person5_presence
             state: "on"

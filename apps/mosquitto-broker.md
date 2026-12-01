@@ -57,8 +57,8 @@ Zusätzlich wurde die Kommunikation mit MQTT-Clients erfolgreich geprüft.
 
 ## Nützliche Links & Quellen
 
-- [Home Assistant – Mosquitto broker](https://github.com/home-assistant/addons/tree/master/mosquitto)
 - [Eclipse Mosquitto](https://mosquitto.org/)
+- [Home Assistant – Mosquitto broker](https://github.com/home-assistant/addons/tree/master/mosquitto)
 
 ## 🔗 Verwendung & Verknüpfungen
 

@@ -14,7 +14,6 @@ Das Dashboard verwendet die Home-Assistant-Ansicht **Sections** und enthält fol
 - **Solar:** Überwachung der beiden Zendure SolarFlow 800 Plus, Wetterinformationen und grafische Darstellung der Energieflüsse.
 - **Klima:** Raumklimasteuerung, grafische Grundrissdarstellung, Heizungszustände, Midea Portasplit, Temperaturübertragung und Anwesenheitsinformationen.
 - **Netzwerk:** Batteriestände, WLAN-Geräte, Freebox und Datensicherungen.
-- **neu:** Weitere in der YAML vorhandene, noch nicht näher dokumentierte Ansicht.
 
 ### Solar
 
@@ -27,7 +26,6 @@ Die Solaransicht zeigt für beide Zendure-Geräte:
 - Batterielade- und Entladeleistung.
 - Status der dynamischen PV-Begrenzung (0–100 %).
 - Temperaturen von Wechselrichter und Akku.
-- Status der Batterieheizung.
 
 Zusätzlich werden eine tägliche und eine stündliche Wettervorhersage angezeigt.
 
@@ -42,7 +40,7 @@ Bestimmte Werte werden abhängig vom aktuellen Zustand farblich hervorgehoben:
 | Farbe | Bedeutung |
 |---|---|
 | Blau | Berechnete AC-Soll-Leistung weicht von der eingestellten AC-Ausgangsgrenze ab. |
-| Gelb | Dynamische PV-Begrenzung ist aktiv oder die Batterieheizung ist eingeschaltet. |
+| Gelb | Dynamische PV-Begrenzung ist aktiv. |
 | Rot | Wechselrichtertemperatur außerhalb von 0 bis 60 °C oder Batterietemperatur außerhalb von 0 bis 40 °C. |
 
 Die farbliche Darstellung dient der schnellen Erkennung besonderer Betriebszustände.
@@ -116,16 +114,16 @@ Die Solar- und Raumklimasteuerung werden unabhängig vom Dashboard über eigene 
 
 ## 🔗 Verwendung & Verknüpfungen
 
-- [Dashboard – Solar](dashboard-solar.md) – Aufbau und Darstellung der Solaransicht
-- [Dashboard – Raumklima](dashboard-raumklima.md) – Aufbau und Darstellung der Klima-Ansicht
-- [Dashboard – Netzwerk](dashboard_netzwerk.md) – Aufbau und Darstellung der Netzwerkansicht
 - [Button Card](../dashboard-tools/button-card.md) – individuell gestaltbare Dashboard-Karten
 - [card-mod](../dashboard-tools/card-mod.md) – Gestaltung und farbliche Hervorhebungen
 - [Config Template Card](../dashboard-tools/config-template-card.md) – dynamische Mindest-SoC-Anzeige
+- [Dashboard – Netzwerk](dashboard_netzwerk.md) – Aufbau und Darstellung der Netzwerkansicht
+- [Dashboard – Raumklima](dashboard-raumklima.md) – Aufbau und Darstellung der Klima-Ansicht
+- [Dashboard – Solar](dashboard-solar.md) – Aufbau und Darstellung der Solaransicht
+- [Dashboard-Konfiguration](../skripte/home-assistant/dashboard.yaml) – vollständige YAML-Konfiguration
 - [Easy Floorplan Card](../dashboard-tools/easy-floorplan-card.md) – grafische Grundrissdarstellung
 - [Flex Table Card](../dashboard-tools/flex-table-card.md) – dynamische Tabellen in der Netzwerkansicht
 - [Home Flow Card](../dashboard-tools/home-flow-card.md) – grafische Energieflussanzeige
-- [Dashboard-Konfiguration](../skripte/home-assistant/dashboard.yaml) – vollständige YAML-Konfiguration
 
 ---
 

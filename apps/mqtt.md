@@ -13,9 +13,6 @@ Die angebotene Integration wurde über **Hinzufügen** eingerichtet.
 
 Eine manuelle Eingabe von Broker-Adresse, Port oder Zugangsdaten war dabei nicht erforderlich.
 
-> [!WICHTIG]
-> **MQTT** wird in Home Assistant als Integration eingerichtet. Es handelt sich nicht um eine separat installierte Home-Assistant-App.
-
 ## Konfiguration
 
 Als MQTT-Broker wird die Home-Assistant-App **Mosquitto broker** verwendet.

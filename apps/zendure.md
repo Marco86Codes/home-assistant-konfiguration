@@ -1,4 +1,3 @@
-
 # Zendure
 
 Diese Dokumentation beschreibt die Einrichtung und Konfiguration der **Zendure Home Assistant Integration**.
@@ -27,7 +26,7 @@ Folgende Komponenten müssen bereits eingerichtet sein:
 - Beide SolarFlow 800 Plus in der Zendure-App erreichbar
 
 > [!WICHTIG]
-> Die **Zendure Home Assistant Integration** wird über den integrierten **Home Assistant Marketplace** installiert.
+> Die **Zendure Home Assistant Integration** wird über den **Home Assistant Marketplace** installiert. Es handelt sich um eine benutzerdefinierte Home-Assistant-Integration und nicht um eine separat installierte Home-Assistant-App.
 
 ## Vorbereitung in der Zendure-App
 
@@ -171,17 +170,17 @@ Die Integration stellt die benötigten Messwerte und einstellbaren Leistungsgren
 | AC-Ausgangsgrenze | `number.solarflow_800_plus_1_output_limit` | `number.solarflow_800_plus_2_output_limit` |
 | Mindest-SoC | `number.solarflow_800_plus_1_min_soc` | `number.solarflow_800_plus_2_min_soc` |
 
-Die eigenen Template-Sensoren und Helfer sind in `solarsteuerung.yaml` definiert.
+Die Berechnung der Steuerungswerte erfolgt über eigene Template-Sensoren und Helfer.
 
 Für die Steuerung werden drei Automationen verwendet:
 
 | Automation | Aufgabe |
 | --- | --- |
-| Zendure Leistungsanpassung | Überträgt die berechneten AC-Sollwerte an beide Geräte |
-| Zendure Mindest-SoC Berechnung | Berechnet den geplanten Mindest-SoC anhand der Wetterprognose |
-| Zendure Mindest-SoC Übernahme | Überträgt die geplanten Mindest-SoC-Werte an die Geräte |
+| **Zendure Leistungsanpassung** | Überträgt die berechneten AC-Sollwerte an beide Geräte |
+| **Zendure Mindest-SoC Berechnung** | Berechnet den geplanten Mindest-SoC anhand der Wetterprognose |
+| **Zendure Mindest-SoC Übernahme** | Überträgt die geplanten Mindest-SoC-Werte an die Geräte |
 
-Das Gesamtkonzept, die Berechnungslogik und das Regelverhalten sind in der zentralen Dokumentation der Solarsteuerung beschrieben.
+Die eigene Solarsteuerung übernimmt auf dieser Grundlage die Berechnung und Regelung der beiden Geräte.
 
 ## Funktionsprüfung
 
@@ -255,8 +254,6 @@ Der **Zendure Manager** bleibt auf **Aus**.
 
 **Lösung:** Zur Wiederherstellung der MQTT-Verbindung werden zwei Automationen verwendet, die nach dem Start von Home Assistant zunächst eine Minute warten. Solange der Batterieladestand oder der konfigurierte Mindestladestand (Min SOC) des jeweiligen Geräts nicht verfügbar ist, wird minütlich ein gerätespezifischer Shell-Command ausgeführt. Dieser sendet die MQTT-Konfiguration über die lokale HTTP-Schnittstelle erneut an das jeweilige SolarFlow-Gerät.
 
-Die Umsetzung basiert auf dem GitHub-Projekt **Reconnect MQTT after HA restart**. Die beiden Automationen und die verwendeten Shell-Commands sind im Repository separat dokumentiert.
-
 ## Nützliche Links & Quellen
 
 - [Reconnect MQTT after HA restart – GitHub](https://github.com/HenryMoec/Reconnect-MQTT-after-HA-restart/tree/main) – Vorlage zur Wiederherstellung der MQTT-Verbindung nach einem Home-Assistant-Neustart
@@ -267,17 +264,15 @@ Die Umsetzung basiert auf dem GitHub-Projekt **Reconnect MQTT after HA restart**
 
 - [DHCP-Zuweisungen in der Freebox](../externe-systeme/freebox/dhcp-zuweisungen.md) – feste lokale Adressen
 - [Hardware & Geräte](../hardware.md) – Übersicht der eingesetzten Geräte
-- [MQTT](mqtt.md) – Home-Assistant-Integration für die MQTT-Kommunikation
 - [Mosquitto broker](mosquitto-broker.md) – verwendeter MQTT-Broker
+- [MQTT](mqtt.md) – Home-Assistant-Integration für die MQTT-Kommunikation
 - [Shelly](shelly.md) – Einrichtung der Netzleistungsmessung
 - [Solarsteuerung](../grundlagen/solarsteuerung.md) – Gesamtkonzept und Berechnungslogik
 - [Solarsteuerung – Sensoren und Helfer](../skripte/home-assistant/sensoren/solarsteuerung.yaml) – YAML-Konfiguration
-- [Zendure – MQTT-Reconnect Shell-Commands](../skripte/home-assistant/sensoren/zendure_mqtt_reconnect.yaml) – HTTP-Aufrufe zur erneuten Übermittlung der MQTT-Konfiguration
-- [Zendure 1 – MQTT-Reconnect nach HA-Neustart](../skripte/home-assistant/automationen/zendure-1-mqtt-reconnect-nach-ha-neustart.yaml) – prüft und erneuert die MQTT-Verbindung von SolarFlow 1
-- [Zendure 2 – MQTT-Reconnect nach HA-Neustart](../skripte/home-assistant/automationen/zendure-2-mqtt-reconnect-nach-ha-neustart.yaml) – prüft und erneuert die MQTT-Verbindung von SolarFlow 2
 - [Zendure – Leistungsanpassung](../skripte/home-assistant/automationen/zendure-leistungsanpassung.yaml) – Automation zur AC-Leistungsanpassung
 - [Zendure – Mindest-SoC-Berechnung](../skripte/home-assistant/automationen/zendure-mindest-soc-berechnung.yaml) – wetterabhängige Berechnung
 - [Zendure – Mindest-SoC-Übernahme](../skripte/home-assistant/automationen/zendure-mindest-soc-uebernahme.yaml) – Übernahme der geplanten Werte
+- [Zendure – MQTT-Reconnect nach HA-Neustart (Beispiel)](../skripte/home-assistant/automationen/zendure-mqtt-reconnect-nach-ha-neustart_beispiel.yaml) – prüft und erneuert die MQTT-Verbindung eines SolarFlow-Geräts
 
 ---
 

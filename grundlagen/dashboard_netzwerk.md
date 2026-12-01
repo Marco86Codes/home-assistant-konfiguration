@@ -35,7 +35,7 @@ Die Tabellen zeigen den **Gerätenamen** und den **Batteriestand in Prozent**. D
 
 | Batteriestand | Darstellung |
 |---|---|
-| Unter 25 % | Rot (`#E74C3C`), gesamte Tabellenzeile |
+| Unter 25 % | Roter Text (`#E74C3C`) in der gesamten Tabellenzeile |
 | Ab 25 % und unter 50 % | Blau (`#3498DB`), Batteriewert |
 | Ab 50 % | Normale Darstellung |
 

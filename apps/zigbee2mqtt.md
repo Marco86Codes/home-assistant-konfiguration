@@ -90,8 +90,6 @@ Die Einbindung erfolgt über die Zigbee2MQTT-Oberfläche.
 
 Wie der Kopplungsmodus aktiviert wird, hängt vom jeweiligen Gerät ab.
 
-Die tatsächlich eingesetzten Geräte werden zentral in der Hardwareübersicht dokumentiert.
-
 ## Verwendung für die Raumklimasteuerung
 
 Über Zigbee2MQTT werden die Heizkörperthermostate, Temperatur- und Feuchtigkeitssensoren sowie Fenster- und Türkontakte in Home Assistant eingebunden.

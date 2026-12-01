@@ -6,10 +6,7 @@ Die Erweiterung ermöglicht es, Zustände und Messwerte von Home-Assistant-Entit
 
 ## Installation
 
-Die Easy Floorplan Card kann über HACS als benutzerdefiniertes Dashboard-Repository installiert werden. Alternativ ist eine manuelle Installation entsprechend der Projektdokumentation möglich.
-
-> [!WICHTIG]
-> Die Easy Floorplan Card ist eine benutzerdefinierte Dashboard-Karte. Es handelt sich nicht um eine eigenständige Home-Assistant-App oder Geräteintegration.
+Die Easy Floorplan Card kann über den **Home Assistant Marketplace** als benutzerdefiniertes Dashboard-Repository installiert werden. Alternativ ist eine manuelle Installation entsprechend der Projektdokumentation möglich.
 
 ## Erstellung des Grundrisses
 

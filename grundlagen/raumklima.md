@@ -45,7 +45,7 @@ Ziel ist es, Wärme bedarfsgerecht bereitzustellen, unnötiges Heizen zu vermeid
 
 ## Helfer und Template-Sensoren
 
-Die Helfer und Steuerungssensoren sind im Package `raumklima.yaml` zusammengefasst.
+Die globalen Heizungs- und Midea-Helfer sowie die raumbezogenen Steuerungssensoren sind im Package `raumklima.yaml` zusammengefasst.
 
 | Helfer | Funktion |
 | --- | --- |
@@ -55,10 +55,27 @@ Die Helfer und Steuerungssensoren sind im Package `raumklima.yaml` zusammengefas
 | `input_number.heizung_temperatur_abgesenkt` | Abgesenkte Solltemperatur (0–30 °C) |
 | `input_number.heizung_temperatur_standard` | Standard-Solltemperatur (0–30 °C) |
 | `input_select.option_midea_portasplit` | Kühlen, Heizen, Aus oder Demontiert |
+| `input_select.raumklima_anwesenheit_beispiel` | Beispiel für den individuellen Anwesenheitsmodus: Automatik, Anwesend oder Abwesend |
+
+Die normalen und erweiterten Anwesenheits-Helfer werden separat in `mobilgeraete.yaml` definiert. Die Raumklimasteuerung verwendet diese Helfer als Eingangsgrößen für ihre Anwesenheitsauswertung.
+
+Für jede in der Raumklimasteuerung berücksichtigte Person kann ein eigener Anwesenheitsmodus-Helfer verwendet werden. Damit lässt sich die Anwesenheitsauswertung für die Raumklimasteuerung unabhängig von der eigentlichen Anwesenheitserkennung beeinflussen.
+
+Die GitHub-Beispiele verwenden für die Anwesenheitsauswertung eine einzelne anonymisierte Beispielperson. Die zusätzlichen personenbezogenen Helfer der produktiven Konfiguration werden entsprechend dem jeweiligen Personenbedarf angelegt.
 
 Die Temperaturvorgaben sind in Schritten von 1 °C einstellbar. Die tatsächlichen Gerätegrenzen sind zusätzlich zu berücksichtigen.
 
-Die raumbezogenen Steuerungssensoren liefern einen numerischen Zustand; `sensor.midea_portasplit_solltemperatur` liefert dagegen direkt einen Temperaturwert.
+Die GitHub-Beispieldatei enthält drei unterschiedliche raumbezogene Steuerungssensoren sowie den Sensor `sensor.midea_portasplit_solltemperatur`.
+
+Die drei Raumsteuerungssensoren zeigen unterschiedliche Konfigurationsvarianten:
+
+- Heizung Raum Beispiel: Steuerung ohne Midea PortaSplit.
+- Heizung Raum Beispiel mit Midea: Steuerung mit Midea PortaSplit und mehreren Fensterkontakten.
+- Heizung Raum Beispiel mit zeitabhängiger Anwesenheit: Steuerung ohne Midea PortaSplit mit einer zusätzlichen zeitabhängigen Anwesenheitsregel.
+
+Die Raumsteuerungssensoren liefern einen numerischen Steuerungszustand. Der Midea-Sensor liefert dagegen direkt einen Temperaturwert in °C.
+
+Die Beispiele stellen keine vollständige Kopie sämtlicher produktiver Raumkonfigurationen dar.
 
 ## Raumbezogene Heizungslogik
 
@@ -106,25 +123,70 @@ Während der üblichen Abwesenheitszeiten soll nur geheizt werden, wenn der betr
 
 | Einstellung | Bedeutung |
 | --- | --- |
-| `absenkung_start` | Beginn des anwesenheitsabhängigen Zeitfensters in ganzen Stunden. Ab diesem Zeitpunkt entscheidet die relevante Anwesenheit über Standard- oder abgesenkte Temperatur. |
-| `absenkung_ende` | Ende des Zeitfensters (exklusive). Danach wird unabhängig von der Anwesenheit die Standardtemperatur verwendet, sofern keine vorrangige Bedingung greift. Der Zeitpunkt kann so gewählt werden, dass der Raum vor der erwarteten Rückkehr aufheizt. |
-| `anwesend` | Logische Auswertung der für den Raum relevanten Anwesenheits-Helfer. Bei einer ODER-Verknüpfung genügt eine relevante anwesende Person, um die Tagesabsenkung zu verhindern. |
+| `absenkung_start` | Beginn des anwesenheitsabhängigen Zeitfensters in ganzen Stunden. Ab diesem Zeitpunkt entscheidet die normale Anwesenheit über Standard- oder abgesenkte Temperatur. |
+| `absenkung_ende` | Ende des Zeitfensters (exklusive). Danach wird die erweiterte Anwesenheit für die Temperaturentscheidung berücksichtigt. |
+| `anwesend_home` | Logische Auswertung der normalen Anwesenheit innerhalb der Home-Zone. |
+| `anwesend_home_erweitert` | Logische Auswertung der Anwesenheit innerhalb der Home-Zone oder der erweiterten Zone. |
 
-Die Anwesenheit im Haus ist nicht automatisch mit dem Wärmebedarf jedes Raumes gleichzusetzen. In gemeinsam genutzten Räumen können mehrere Personen berücksichtigt werden, in individuell genutzten Räumen nur die jeweiligen Nutzer. Der Home-Office-Status ermöglicht es zusätzlich, eine arbeitende Person für bestimmte Räume aus der Anwesenheitsauswertung auszunehmen, während sie für andere Räume weiterhin berücksichtigt werden kann.
+Im Automatik-Modus wird an Arbeitstagen innerhalb des festgelegten Tageszeitfensters die normale Anwesenheit ausgewertet. Außerhalb dieses Zeitfensters wird die erweiterte Anwesenheit berücksichtigt.
+
+Die Anwesenheit im Haus ist nicht automatisch mit dem Wärmebedarf jedes Raumes gleichzusetzen. In gemeinsam genutzten Räumen können mehrere Personen berücksichtigt werden, in individuell genutzten Räumen nur die jeweiligen Nutzer.
+
+In der produktiven Raumklimasteuerung wird der Home-Office-Status bei den dafür vorgesehenen Raumsteuerungssensoren berücksichtigt. Die Person mit aktivem Home-Office-Status wird dort aus der Anwesenheitsauswertung ausgeschlossen.
+
+Der Home-Office-Helfer `input_boolean.home_office_person2` ist in `mobilgeraete.yaml` definiert.
+
+Die reduzierte GitHub-Beispieldatei `raumklima.yaml` enthält diese Verknüpfung bewusst nicht. Sie zeigt die Anwesenheitsauswertung anhand der allgemeinen Beispiel-Helfer `input_boolean.anwesend_beispiel` und `input_boolean.anwesend_beispiel_erweitert`.
+
+### Manuelle Anwesenheitsmodi
+
+Über die `input_select.raumklima_anwesenheit_*`-Helfer kann der automatische Anwesenheitsmodus raumbezogen beeinflusst werden.
+
+In der produktiven Konfiguration werden abhängig vom jeweiligen Raum die relevanten Personen berücksichtigt. Die GitHub-Beispieldatei verwendet dafür nur den generischen Helfer `input_select.raumklima_anwesenheit_beispiel`.
+
+| Raum | Berücksichtigte Personen |
+| --- | --- |
+| Raum 1 | Person 1 bis Person 5 |
+| Raum 2 | Person 1 und Person 2 |
+| Raum 3 | Person 3 |
+
+Die Modusauswertung erfolgt nach folgender Priorität:
+
+| Bedingung | Ausgewählter Modus |
+| --- | --- |
+| Mindestens eine berücksichtigte Person steht auf `Anwesend` | `Anwesend` |
+| Alle berücksichtigten Personen stehen auf `Abwesend` | `Abwesend` |
+| Keine der beiden Bedingungen trifft zu | `Automatik` |
+
+Im Modus `Automatik` gelten die raumbezogenen Zeit- und Anwesenheitsbedingungen.
+
+Im Modus `Anwesend` wird unabhängig vom normalen Zeitplan die erweiterte Anwesenheit geprüft. Ist mindestens eine relevante Person innerhalb der erweiterten Zone anwesend, wird die Standardtemperatur verwendet. Andernfalls bleibt die abgesenkte Temperatur aktiv.
+
+Im Modus `Abwesend` wird die abgesenkte Temperatur verwendet.
 
 #### Beispiel eines Arbeitstages
 
-Die folgende Übersicht verdeutlicht das Zusammenspiel anhand identischer beispielhafter Zeitfenster (Nachtabsenkung 22–05 Uhr, Tagesabsenkung 08–15 Uhr).
+Die folgende Übersicht verdeutlicht das Zusammenspiel anhand der Beispielzeitfenster (Nachtabsenkung 22–05 Uhr, Tagesabsenkung 07–15 Uhr).
 
 | Zeitraum | Morgens benötigter Raum (`false`) | Morgens nicht benötigter Raum (`true`) |
 | --- | --- | --- |
 | 00:00–05:00 | Abgesenkt | Abgesenkt |
-| 05:00–08:00 | Standard | Abgesenkt |
-| 08:00–15:00 | Anwesenheitsabhängig | Anwesenheitsabhängig |
-| 15:00–22:00 | Standard | Standard |
+| 05:00–07:00 | Standard | Abgesenkt |
+| 07:00–15:00 | Standard bei normaler Anwesenheit, sonst abgesenkt | Standard bei normaler Anwesenheit, sonst abgesenkt |
+| 15:00–22:00 | Standard bei erweiterter Anwesenheit, sonst abgesenkt | Standard bei erweiterter Anwesenheit, sonst abgesenkt |
 | 22:00–24:00 | Abgesenkt | Abgesenkt |
 
 Die Übersicht zeigt die berechneten Temperaturvorgaben ohne Schaltverzögerungen. Sie setzt eine aktivierte Heizung, geschlossene relevante Kontakte und keine Midea-Freigabe voraus.
+
+### Zeitabhängige Anwesenheit in der dritten Beispielvariante
+
+Die dritte Beispielvariante enthält eine zusätzliche Anwesenheitsregel.
+
+An den festgelegten Arbeitstagen wird `anwesend_home` zwischen 11:00 und 12:59 Uhr unabhängig vom tatsächlichen Anwesenheitsstatus auf `true` gesetzt.
+
+Dadurch wird innerhalb dieses Zeitfensters die Tagesabsenkung im Automatik-Modus verhindert, sofern das Zeitfenster innerhalb der konfigurierten Tagesabsenkung liegt.
+
+Die erweiterte Anwesenheit bleibt davon unberührt. Die Sonderregel betrifft ausschließlich die normale Anwesenheitsauswertung und ist eine raumspezifische Anpassung.
 
 ### Fenster- und Türkontakte
 
@@ -182,7 +244,7 @@ Dadurch müssen die individuellen Einstellungen nach einem Update nicht erneut m
 
 Die Temperaturquelle bestimmt, ob der Thermostat seine eigene Messung oder einen externen Raumtemperaturwert verwendet. Eine externe Messung ermöglicht eine Temperaturerfassung abseits des Heizkörpers, wo dessen unmittelbare Wärme die Messung beeinflussen kann.
 
-Bei externer Temperaturmessung wird zusätzlich der numerische Messwert des externen Sensors an `number.heizung_raum2_external_temperature_input` übertragen. Auch mehrere Thermostate können denselben externen Sensor verwenden. Die Temperaturkalibrierung ist individuell an die jeweiligen Geräte und deren Einbausituation anzupassen.
+Bei externer Temperaturmessung wird zusätzlich der numerische Messwert des externen Sensors an `number.heizung_raum_beispiel_external_temperature_input` übertragen. Auch mehrere Thermostate können denselben externen Sensor verwenden. Die Temperaturkalibrierung ist individuell an die jeweiligen Geräte und deren Einbausituation anzupassen.
 
 #### Anpassung des Ventilschließgrads (Valve Closing Degree)
 
@@ -276,33 +338,42 @@ Das separate Package `raumklima_dashboard.yaml` bereitet den gemeldeten Heizungs
 ## Verwendung der YAML-Beispiele
 
 > [!WICHTIG]
-> Die YAML-Dateien enthalten anonymisierte, reduzierte Beispiele und nicht die vollständige produktive Konfiguration. Raum 1 zeigt die Steuerung ohne Midea Portasplit, Raum 2 die Steuerung mit Midea-Berücksichtigung.
+> Die YAML-Dateien enthalten anonymisierte und reduzierte Beispiele, nicht die vollständige produktive Konfiguration.
 >
-> Entitäten, Geräte-ID, Zeitfenster, Temperaturkalibrierung und Label-Zuordnungen sind an die eigene Installation anzupassen.
+> Für die Anwesenheitsauswertung wird eine generische Beispielperson verwendet. Die zusätzlichen personenbezogenen Helfer und Anwesenheitsmodus-Helfer der produktiven Konfiguration müssen entsprechend den verwendeten Raumsteuerungen angelegt werden.
+>
+> Die Home-Office-Berücksichtigung ist Bestandteil der produktiven Raumklimasteuerung, wird im reduzierten Template-Beispiel aber nicht abgebildet.
+>
+> Die drei Raumsteuerungssensoren zeigen unterschiedliche Konfigurationsvarianten: eine Steuerung ohne Midea-Unterstützung, eine Steuerung mit Midea-Berücksichtigung und eine Steuerung mit zeitabhängiger Anwesenheitsregel.
+>
+> Die Automationsbeispiele enthalten ebenfalls nur repräsentative Raum- und Gerätekonfigurationen. Insbesondere müssen bei der produktiven Temperaturvorgaben-Automation alle vorhandenen Raumheizungs-Automationen als Ziele ergänzt werden.
+>
+> Entitäten, Geräte-IDs, Zeitfenster, Temperaturkalibrierung und Label-Zuordnungen sind an die eigene Installation anzupassen.
 
-Die Heizungsautomation für Raum 1 ist für Raum 2 und weitere Räume entsprechend zu duplizieren. Dabei sind Alias, Entitäts-IDs und die Liste der Zielautomationen in der globalen Temperaturaktualisierung anzupassen. Der Heizungs-Anzeigesensor kann nach demselben Prinzip ergänzt werden. Die beiden Packages werden über die vorhandene Package-Einbindung geladen.
+Für weitere Räume wird das passende Steuerungsmuster verwendet. Dabei sind insbesondere die relevanten Anwesenheits-Helfer, Fensterkontakte, Zeitfenster, Betriebsbedingungen und Entitäts-IDs anzupassen.
+
+Die beiden Packages werden über die vorhandene Package-Einbindung geladen.
 
 ## 🔗 Verwendung & Verknüpfungen
 
-- [Home-Assistant-Konfiguration](konfiguration.md) – Einbindung der Packages
 - [Anwesenheitserkennung](anwesenheitserkennung.md) – Grundlage der anwesenheitsabhängigen Steuerung
-- [Solarsteuerung](solarsteuerung.md) – Batterie-SoC als Grundlage der Midea-Freigabe und Solltemperatur
-- [Integration Midea](../apps/midea.md) – Einbindung der Portasplit
-- [Zigbee2MQTT](../apps/zigbee2mqtt.md) – Einbindung der Zigbee-Geräte
-- [Raumklima – Sensoren und Helfer](../skripte/home-assistant/sensoren/raumklima.yaml) – Steuerungslogik
-- [Raumklima – Dashboard-Sensoren](../skripte/home-assistant/sensoren/raumklima_dashboard.yaml) – Aufbereitung der Anzeigewerte
 - [Dashboard](dashboard.md) – Aufbau der Dashboard-Ansichten
+- [Home-Assistant-Konfiguration](konfiguration.md) – Einbindung der Packages
+- [Integration Midea](../apps/midea.md) – Einbindung der Portasplit
+- [Raumklima – Dashboard-Sensoren](../skripte/home-assistant/sensoren/raumklima_dashboard.yaml) – Aufbereitung der Anzeigewerte
+- [Raumklima – Sensoren und Helfer](../skripte/home-assistant/sensoren/raumklima.yaml) – Steuerungslogik
+- [Solarsteuerung](solarsteuerung.md) – Batterie-SoC als Grundlage der Midea-Freigabe und Solltemperatur
+- [Zigbee2MQTT](../apps/zigbee2mqtt.md) – Einbindung der Zigbee-Geräte
 
 ### Automationen
 
-- [Heizung Raum 1](../skripte/home-assistant/automationen/heizung-raum1.yaml) – Beispiel einer raumbezogenen Heizungssteuerung
-- [Heizung – Geräteeinstellungen intern](../skripte/home-assistant/automationen/heizung-geraeteeinstellungen-intern.yaml) – Thermostatkonfiguration bei interner Temperaturmessung
-- [Heizung – Geräteeinstellungen extern](../skripte/home-assistant/automationen/heizung-geraeteeinstellungen-extern.yaml) – Thermostatkonfiguration bei externer Temperaturmessung
-- [Heizung – Temperaturvorgaben aktualisieren](../skripte/home-assistant/automationen/heizung-temperaturvorgaben-aktualisieren.yaml) – Aktualisierung bei geänderten Solltemperaturen
+- [Heizung – Geräteeinstellungen extern (Beispiel)](../skripte/home-assistant/automationen/heizung-geraeteeinstellungen-extern_beispiel.yaml) – Thermostatkonfiguration bei externer Temperaturmessung
+- [Heizung – Geräteeinstellungen intern (Beispiel)](../skripte/home-assistant/automationen/heizung-geraeteeinstellungen-intern-beispiel.yaml) – Thermostatkonfiguration bei interner Temperaturmessung
+- [Heizung – Raum (Beispiel)](../skripte/home-assistant/automationen/heizung_raum_beispiel.yaml) – Beispiel einer raumbezogenen Heizungssteuerung
 - [Heizung – Statuswechsel](../skripte/home-assistant/automationen/heizung-statuswechsel.yaml) – Globale Aktivierung und Deaktivierung der Heizungssteuerung
-- [Midea Portasplit – Heizbetrieb](../skripte/home-assistant/automationen/midea-portasplit-heizbetrieb.yaml) – Übertragung der dynamischen Solltemperatur
-- [Midea Portasplit – Modus](../skripte/home-assistant/automationen/midea-portasplit-modus.yaml) – Betriebsmodus und SoC-abhängige Betriebsfreigabe
-
+- [Heizung – Temperaturvorgaben aktualisieren](../skripte/home-assistant/automationen/heizung-temperaturvorgaben-aktualisieren.yaml) – Aktualisierung der Raumheizungsautomationen bei geänderten Solltemperaturen
+- [Midea PortaSplit – Heizbetrieb](../skripte/home-assistant/automationen/midea-portasplit-heizbetrieb.yaml) – Übertragung der dynamischen Solltemperatur
+- [Midea PortaSplit – Modus](../skripte/home-assistant/automationen/midea-portasplit-modus.yaml) – Betriebsmodus und SoC-abhängige Betriebsfreigabe
 
 ---
 

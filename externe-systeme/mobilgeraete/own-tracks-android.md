@@ -12,20 +12,18 @@ In der OwnTracks-App wird unter den Verbindungseinstellungen folgende Konfigurat
 |---|---|
 | Modus | HTTP |
 | URL | URL aus dem Pop-up bei der Einrichtung der OwnTracks-Integration |
-| Benutzername | Eindeutige OwnTracks-Benutzerkennung |
+| Benutzername | Frei wählbare, eindeutige OwnTracks-Kennung |
 | Passwort | Bei der von Home Assistant bereitgestellten Webhook-URL nicht erforderlich |
 | Verschlüsselungsschlüssel | Schlüssel aus der Einrichtung der OwnTracks-Integration, sofern in der App entsprechend konfiguriert |
 | Geräte-ID | Individueller Gerätename |
 
 > [!WICHTIG]
-> Für die Authentifizierung wird ein zuvor angelegter Home-Assistant-Benutzer verwendet. Dieser darf nicht auf lokalen Zugriff begrenzt sein, damit die Standortübertragung auch außerhalb des Heimnetzwerks funktioniert. Die Verbindung erfolgt verschlüsselt über HTTPS.
-
+> Für die HTTP-Verbindung wird die von Home Assistant bereitgestellte Webhook-URL verwendet. Der OwnTracks-Benutzername ist eine frei wählbare Kennung; ein zuvor angelegter Home-Assistant-Benutzer ist nicht erforderlich. Die verwendete Webhook-URL ist über HTTPS erreichbar und überträgt die Standortdaten verschlüsselt.
 
 > [!WICHTIG]
 > Wird ein Smartphone ersetzt, sollte nach Möglichkeit die bisherige Geräte-ID in OwnTracks weiterverwendet werden, sofern diese weiterhin sinnvoll ist.
 >
 > Bei Verwendung einer neuen Geräte-ID wird in Home Assistant ein zusätzliches Gerät angelegt. Bereits vorhandene OwnTracks-Geräte lassen sich in der aktuellen Installation nicht löschen, sondern lediglich deaktivieren.
-
 
 ## OwnTracks-App-Einstellungen
 
@@ -53,7 +51,7 @@ Diese Einstellungen unterstützen die Hintergrundortung. Android kann Standortme
 
 ## Ergänzende Radar-Anwesenheitserkennung
 
-Da die Standortmeldungen auf iPhones im bisherigen Betrieb nicht immer zuverlässig beziehungsweise zeitnah eintreffen, wird für eine Person zusätzlich ein Radar-Präsenzsensor verwendet. Die Kombination der Signale und die zeitverzögerte Radar-Auswertung sind zentral in der [Anwesenheitserkennung](../../grundlagen/anwesenheitserkennung.md) dokumentiert. Diese Radar-Ergänzung ist keine zusätzliche Einstellung in OwnTracks.
+Da die Standortmeldungen auf iPhones im bisherigen Betrieb nicht immer zuverlässig beziehungsweise zeitnah eintreffen, wird für eine Person zusätzlich ein Radar-Präsenzsensor verwendet. Die Kombination der Signale und die zeitverzögerte Radar-Auswertung sind Teil des übergreifenden Anwesenheitskonzepts. Diese Radar-Ergänzung ist keine zusätzliche Einstellung in OwnTracks.
 
 ## Funktionstest
 
@@ -65,10 +63,14 @@ Dabei wird geprüft, ob die GPS-Koordinaten aktualisiert werden und das Attribut
 
 Die Standortübertragung über OwnTracks wurde erfolgreich getestet.
 
+## Nützliche Links & Quellen
+
+- [OwnTracks – Home Assistant](https://www.home-assistant.io/integrations/owntracks/) – offizielle Anleitung zur Einrichtung der Integration und Android-App
+
 ## 🔗 Verwendung & Verknüpfungen
 
-- [OwnTracks – Home Assistant](../../apps/own-tracks.md) – Einrichtung der OwnTracks-Integration in Home Assistant
 - [Anwesenheitserkennung](../../grundlagen/anwesenheitserkennung.md) – Gesamtkonzept und Verarbeitung der Standortdaten
+- [OwnTracks – Home Assistant](../../apps/own-tracks.md) – Einrichtung der OwnTracks-Integration in Home Assistant
 
 ---
 

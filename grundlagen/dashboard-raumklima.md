@@ -16,7 +16,7 @@ Die Ansicht ist als **Sections-Ansicht** mit dem Symbol `mdi:home-thermometer` u
 
 ## Grundriss
 
-Die Easy Floorplan Card stellt die Räume, Wände, Fenster und Türen in einer zweidimensionalen Ansicht dar. In der produktiven Konfiguration werden die Etagen getrennt dargestellt. Die anonymisierte Beispielkonfiguration soll die Darstellungsprinzipien anhand zweier Räume vermitteln, ohne den tatsächlichen Gebäudegrundriss offenzulegen.
+Die Easy Floorplan Card stellt die Räume, Wände, Fenster und Türen in einer zweidimensionalen Ansicht dar. In der produktiven Konfiguration werden die Etagen getrennt dargestellt. Die Repository-Version enthält mehrere Grundrissbereiche und Raumbeispiele mit anonymisierten Bezeichnungen. Sie dient der Darstellung der verwendeten Karten- und Sensorprinzipien, bildet aber nicht den tatsächlichen Gebäudegrundriss ab.
 
 Durch die räumliche Zuordnung der Messwerte und Zustände lässt sich unmittelbar erkennen, welcher Raum beheizt wird, welche Temperatur dort herrscht und ob ein Fenster geöffnet ist.
 
@@ -28,7 +28,7 @@ Die Solltemperatur wird über das Attribut `temperature` der Climate-Entität ne
 
 ### Heizungszustand
 
-Für die farbliche Darstellung wird ein separater Template-Sensor verwendet, beispielsweise `sensor.heizung_raum1_steuerung_anzeige` aus `raumklima_dashboard.yaml`.
+Für die farbliche Darstellung wird ein separater Template-Sensor verwendet. Die Dashboard-Konfiguration referenziert dafür beispielsweise `sensor.heizung_raum_beispiel_1_steuerung_anzeige`.
 
 Der Sensor wertet den Betriebsmodus und den gemeldeten Heizungszustand (`running_state`, ersatzweise `hvac_action`, wenn `running_state` nicht vorhanden ist) aus. Dadurch wird nicht lediglich angezeigt, ob die Heizung grundsätzlich eingeschaltet ist, sondern auch, ob der Thermostat aktuell Heizbedarf meldet.
 
@@ -49,7 +49,7 @@ Geöffnete Fenster und Türen werden im Grundriss rot (`#E74C3C`) hervorgehoben.
 
 Eine Besonderheit ist das Fenster mit der installierten Midea Portasplit. Da dieses während der Installation geöffnet bleiben kann, würde eine direkte Anzeige des physischen Kontakts dauerhaft ein geöffnetes Fenster signalisieren.
 
-Deshalb wird hierfür der Template-Binärsensor `binary_sensor.kontakt_fenster_raum2_gross_anzeige` verwendet. Er übernimmt den geöffneten Zustand des physischen Kontakts nur bei der Betriebsoption `Demontiert`. In allen anderen Betriebsoptionen meldet der Anzeigesensor `off`.
+Deshalb wird hierfür der Template-Binärsensor `binary_sensor.kontakt_fenster_esszimmer_gross_anzeige` verwendet. Er übernimmt den geöffneten Zustand des physischen Kontakts nur bei der Betriebsoption `Demontiert`. In allen anderen Betriebsoptionen meldet der Anzeigesensor `off`.
 
 Die Anzeige beschreibt damit den für diese Konfiguration relevanten Fensterzustand und nicht in jedem Betriebsmodus die tatsächliche mechanische Fensterposition.
 
@@ -87,16 +87,16 @@ Die Betriebsfreigabe ist nicht mit einer bestätigten Kompressoraktivität gleic
 
 ## Vergleich der Temperaturmessungen
 
-Bei Verwendung externer Temperatursensoren dient diese Übersicht der Kontrolle der Temperaturübertragung an die Heizkörperthermostate. Dazu wird der aktuell gemessene Raumtemperaturwert mit dem im jeweiligen Heizkörperthermostat hinterlegten externen Temperaturwert verglichen.
+Bei Verwendung externer Temperatursensoren dient diese Übersicht der Kontrolle der Temperaturübertragung an die Heizkörperthermostate. Dazu wird der vom Heizkörperthermostat gemeldete lokale Temperaturwert mit dem Messwert des zugeordneten externen Temperatursensors verglichen.
 
-Die Übersicht wird aus Markdown- und Tile-Karten aufgebaut. Für die anonymisierte Konfiguration genügt eine Beispielzeile für Raum 2.
+Die Übersicht wird aus Markdown- und Tile-Karten aufgebaut. Die Dashboard-Konfiguration enthält mehrere Raumzeilen, darunter drei anonymisierte Beispielräume.
 
 | Spalte | Bedeutung | Beispiel |
 | :--- | :--- | :--- |
-| Raum | Aus dem Gerätenamen abgeleitete Raumbezeichnung | Raum 2 |
-| Heizung | Externer Temperaturwert des Heizkörperthermostats | `number.heizung_raum2_external_temperature_input` |
-| Thermostat | Aktueller Messwert des externen Temperatursensors | `sensor.thermostat_raum2_temperature` |
-| Update | Letzte Aktualisierung der Entität des externen Temperaturwerts (`last_updated`) | `number.heizung_raum2_external_temperature_input` |
+| Raum | Aus dem Gerätenamen abgeleitete Raumbezeichnung | Raum Beispiel 1 |
+| Heizung | Vom Heizkörperthermostat gemeldete lokale Temperatur | `sensor.heizung_raum_beispiel_1_local_temperature` |
+| Thermostat | Aktueller Messwert des externen Temperatursensors | `sensor.thermostat_raum_beispiel_1_temperature` |
+| Update | Letzte Aktualisierung des vom Heizkörperthermostat gemeldeten Temperaturwerts (`last_updated`) | `sensor.heizung_raum_beispiel_1_local_temperature` |
 
 Abweichungen zwischen den beiden Temperaturwerten werden farblich hervorgehoben. Zusätzlich wird der letzte Aktualisierungszeitpunkt des externen Temperaturwerts am Heizkörperthermostat angezeigt.
 
@@ -114,7 +114,11 @@ Die Anwesenheitsübersicht zeigt den Zustand der Anwesenheits-Helfer durch Hauss
 | Nicht anwesend beziehungsweise kein aktiver Anwesenheitsstatus | Grau (`#9E9E9E`) |
 | Home Office aktiv | Blau (`#3498DB`) |
 
-Sofern für eine Person ein Home-Office-Status eingerichtet ist, hat dessen Anzeige Vorrang vor der normalen Anwesenheitsanzeige. Dadurch lässt sich zwischen einer regulären Anwesenheit und der Anwesenheit aufgrund einer Tätigkeit im Home Office unterscheiden.
+Für Person 2 wird zusätzlich der Home-Office-Helfer `input_boolean.home_office_person2` ausgewertet. Ist dieser eingeschaltet, wird das Anwesenheitssymbol blau dargestellt. Andernfalls erfolgt die normale Darstellung der Anwesenheit in Grün beziehungsweise der Abwesenheit in Grau.
+
+Für die übrigen Personen werden ausschließlich die normalen Anwesenheits-Helfer ausgewertet.
+
+Die erweiterten Anwesenheits-Helfer werden in dieser Ansicht nicht separat dargestellt.
 
 Die Symbole dienen ausschließlich der Darstellung; die Tippaktionen sind deaktiviert.
 

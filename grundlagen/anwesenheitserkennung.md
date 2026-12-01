@@ -14,7 +14,7 @@ Die Anwesenheitserkennung besteht aus mehreren getrennten Komponenten:
 Smartphones / OwnTracks             Radar-Präsenzsensor
           │                                  │
           ▼                                  ▼
-Home-Assistant-Personen          Radar-Automation (10 / 30 Min.)
+Home-Assistant-Personen          Radar-Automation (1 / 30 Min.)
           │                                  │
           ▼                                  ▼
 Anwesenheits-Prüfsensoren        Radar-Anwesenheits-Helfer
@@ -23,9 +23,12 @@ Anwesenheits-Prüfsensoren        Radar-Anwesenheits-Helfer
                       ▼
           OwnTracks-Anwesenheits-Automation
                       │
+             ┌────────┴────────┐
+             ▼                 ▼
+     Normale Anwesenheit   Erweiterte Anwesenheit
+             │                 │
+             └────────┬────────┘
                       ▼
-              Anwesenheits-Helfer
-                      │
               Raumklimasteuerung
 ```
 
@@ -55,41 +58,55 @@ Die Einrichtung der Integration und die Konfiguration der Smartphones sind in de
 
 ## Home-Assistant-Zonen
 
-OwnTracks liefert Standortinformationen, die in Home Assistant den Personen und geografischen Zonen zugeordnet werden. Die neue Automation wertet die daraus gebildeten Prüf-Sensoren aus.
+OwnTracks liefert Standortinformationen, die Home Assistant den Personen und geografischen Zonen zuordnet. Die Anwesenheits-Prüfsensoren bilden daraus die für die Automationen benötigten Zustände.
 
-Die wichtigste Zone ist `zone.home`.
+Neben der normalen Home-Zone wird eine erweiterte Zone berücksichtigt.
 
-| Zone | Verwendung |
+| Prüf-Sensor-Zustand | Bedeutung |
 |---|---|
-| `zone.home` | Erkennung der Anwesenheit zu Hause |
+| `home` | Person befindet sich innerhalb der normalen Home-Zone |
+| `Home_Erweitert` | Person befindet sich außerhalb der normalen Home-Zone, aber innerhalb der erweiterten Zone |
+| `not_home` | Person befindet sich außerhalb beider relevanter Zonen |
 
 Die verwendeten OwnTracks-Geräte-Tracker enthalten das Attribut `in_zones`.
 
 Dieses Attribut gibt an, in welchen Home-Assistant-Zonen sich das jeweilige Smartphone befindet.
 
-Befindet sich das Smartphone innerhalb der Home-Zone, enthält `in_zones` den Eintrag `zone.home`.
+Die Anwesenheits-Prüfsensoren werten die daraus resultierende Zuordnung aus und stellen die drei oben aufgeführten Zustände bereit. Die Zustände `unknown` und `unavailable` gelten als ungültige Werte und werden von der Anwesenheits-Automation nicht zur Aktualisierung der Helfer verwendet.
 
 ## Anwesenheits-Helfer und Prüf-Sensoren
 
-Für fünf Personen wird jeweils ein `input_boolean` verwendet. Die Helfer speichern den zentralen Anwesenheitsstatus (`on` oder `off`) für nachfolgende Automationen.
+In der produktiven Home-Assistant-Konfiguration werden für jede Person zwei `input_boolean`-Helfer verwendet:
 
-Zusätzlich stellt `mobilgeraete.yaml` fünf Template-Sensoren zur Anwesenheitsprüfung bereit. Jeder Prüf-Sensor wertet den Zustand der zugehörigen `person.*`-Entität aus:
+- Ein normaler Anwesenheits-Helfer für die Anwesenheit innerhalb der Home-Zone.
+- Ein erweiterter Anwesenheits-Helfer für die Anwesenheit innerhalb der Home-Zone oder der erweiterten Zone.
+
+Die Helfer speichern den jeweiligen Status (`on` oder `off`) und stehen nachfolgenden Automationen zur Verfügung.
+
+Die GitHub-Datei `mobilgeraete.yaml` enthält aus Gründen der Übersichtlichkeit jeweils nur ein repräsentatives Beispiel für diese Helfer.
+
+Zusätzlich wird in der produktiven Konfiguration für jede Person ein Template-Sensor zur Anwesenheitsprüfung verwendet. Dieser wertet den Zustand der zugehörigen `person.*`-Entität aus. Die GitHub-Datei enthält hierfür ebenfalls nur ein Beispiel.
 
 | Zustand der Person | Prüf-Sensor |
 |---|---|
-| `not_home` | `not_home` |
-| Andere verfügbare Zustände, beispielsweise `home` | `home` |
-| `unknown` oder `unavailable` | Sensor nicht verfügbar |
+| Innerhalb der Home-Zone | `home` |
+| Innerhalb der erweiterten Zone | `Home_Erweitert` |
+| Außerhalb beider Zonen | `not_home` |
+| `unknown` oder `unavailable` | Sensor nicht auswertbar |
 
-Die Zuordnung der Personen zu den Helfern ist in der veröffentlichten YAML-Datei anonymisiert (`person1` bis `person5`).
+Die Anwesenheits-Automation aktualisiert die beiden Helfer anhand dieser Zustände. Bei ungültigen Sensorwerten bleiben die bisherigen Helferzustände erhalten.
 
-Ergänzend wird `input_boolean.anwesend_person5_radar` verwendet. Dieser Helfer speichert den zeitverzögert ausgewerteten Radarstatus.
+Die Zuordnung der Personen zu den Helfern ist in der veröffentlichten YAML-Dokumentation anonymisiert (`Person 1` bis `Person 5`).
+
+Für die Person mit zusätzlicher Radar-Erkennung wird außerdem ein separater Radar-Anwesenheits-Helfer verwendet. Dieser speichert den zeitverzögert ausgewerteten Radarstatus.
 
 ## Home-Office-Erkennung
 
 Ergänzend zur Anwesenheitserkennung über OwnTracks wird der Home-Office-Status einer Person anhand des WLAN-Geräte-Trackers ihres Laptops ermittelt.
 
-Der Geräte-Tracker `device_tracker.laptop_person1_wlan` zeigt an, ob sich der Laptop im Heimnetz befindet. Die Automation **Aktualisierung Status Home Office** überträgt diesen Zustand auf den separaten Helfer `input_boolean.home_office_person1`.
+Der Geräte-Tracker `device_tracker.laptop_person2_wlan` zeigt an, ob sich der Laptop im Heimnetz befindet. Die Automation **Aktualisierung Status Home Office** überträgt diesen Zustand auf den Helfer `input_boolean.home_office_person2`.
+
+Der Home-Office-Helfer ist in `mobilgeraete.yaml` definiert und wird durch die Home-Office-Automation aktualisiert. Das Dashboard verwendet dieselbe Helfer-Entität zur Anzeige des Home-Office-Status.
 
 | Zustand des Laptop-Trackers | Home-Office-Helfer |
 |---|---|
@@ -97,45 +114,59 @@ Der Geräte-Tracker `device_tracker.laptop_person1_wlan` zeigt an, ob sich der L
 | `not_home` | `off` |
 | `unknown` oder `unavailable` | Letzten Status beibehalten |
 
-Die Automation wird bei Zustandsänderungen des Laptop-Trackers und beim Start von Home Assistant ausgeführt. Der Home-Office-Helfer ist ebenfalls in `mobilgeraete.yaml` definiert.
+Die Automation wird bei Zustandsänderungen des Laptop-Trackers und beim Start von Home Assistant ausgeführt.
 
-Die Home-Office-Erkennung ist unabhängig von der Standorterkennung über OwnTracks. Beide Informationen stehen später für die Raumklimasteuerung zur Verfügung; die konkrete Steuerungslogik wird separat umgesetzt.
+Die Home-Office-Erkennung ist unabhängig von der Standorterkennung über OwnTracks. Sie stellt einen separaten Status bereit, der zusätzlich zu den OwnTracks-Anwesenheitsinformationen ausgewertet werden kann. Die konkrete Verwendung in der Raumklimasteuerung ist in der dazugehörigen Steuerungslogik festgelegt.
 
 > [!WICHTIG]
 > Die Home-Office-Erkennung erfolgt anhand des WLAN-Geräte-Trackers eines ausschließlich für das Home Office verwendeten Laptops. Da dieser Laptop nicht anderweitig genutzt wird, kann seine Anwesenheit im Heimnetz als Indikator für den Home-Office-Status verwendet werden.
 
 ## Automatische Aktualisierung der Anwesenheit
 
-Die Automation **Aktualisierung OwnTracks Anwesenheit Home** reagiert auf Änderungen der fünf Anwesenheits-Prüfsensoren, des Radar-Helfers und des Radar-Präsenzsensors sowie auf den Start von Home Assistant.
+Die Automation **Aktualisierung OwnTracks Anwesenheit Home** reagiert auf Änderungen der fünf Anwesenheits-Prüfsensoren, des Radar-Anwesenheits-Helfers und des Radar-Präsenzsensors sowie auf den Start von Home Assistant.
 
-Für vier Personen gilt:
+Für die vier Personen ohne zusätzliche Radar-Auswertung werden der normale und der erweiterte Anwesenheits-Helfer direkt anhand des jeweiligen Prüf-Sensors aktualisiert:
 
-| Prüf-Sensor | Anwesenheits-Helfer |
-|---|---|
-| `home` | `on` |
-| `not_home` | `off` |
-| `unknown` oder `unavailable` | Bisherigen Zustand beibehalten |
+| Prüf-Sensor | Normaler Anwesenheits-Helfer | Erweiterter Anwesenheits-Helfer |
+|---|---|---|
+| `home` | `on` | `on` |
+| `Home_Erweitert` | `off` | `on` |
+| `not_home` | `off` | `off` |
+| `unknown` oder `unavailable` | Bisherigen Zustand beibehalten | Bisherigen Zustand beibehalten |
 
 ### Ergänzende Radar-Erkennung
 
-Aufgrund der Problematik, dass iOS-Geräte ihre Standortdaten nicht immer zuverlässig übertragen, wird die Anwesenheitserkennung zusätzlich durch einen **HOBEIAN ZG-204ZK (24-GHz-Präsenzsensor)** unterstützt. Die Automation **Aktualisierung Radar Anwesenheit Home** aktualisiert den separaten Radar-Helfer mit Verzögerung:
+Aufgrund der Problematik, dass iOS-Geräte ihre Standortdaten nicht immer zuverlässig übertragen, wird die Anwesenheitserkennung für eine Person zusätzlich durch einen **HOBEIAN ZG-204ZK (24-GHz-Präsenzsensor)** unterstützt. Die Automation **Aktualisierung Radar Anwesenheit Home** aktualisiert den separaten Radar-Helfer mit Verzögerung:
 
 | Radarsensor | Verhalten |
 |---|---|
-| `on` | Radar-Helfer nach 10 Minuten ununterbrochener Erkennung einschalten |
+| `on` | Radar-Helfer nach 1 Minute ununterbrochener Erkennung einschalten |
 | `off` | Radar-Helfer nach 30 Minuten ununterbrochener Nichterkennung ausschalten |
 | `unknown` oder `unavailable` | Radar-Helfer nicht verändern |
 
 Wechselt der Sensor während der Wartezeit den Zustand, wird die laufende Verzögerung durch `mode: restart` abgebrochen und die neue Situation ausgewertet.
 
-Die übergeordnete OwnTracks-Anwesenheits-Automation verwendet bei verfügbarem Radarsensor (`on` oder `off`) den **gespeicherten Radar-Helfer**. Ist der Radarsensor `unknown` oder `unavailable`, greift sie auf den zugehörigen Anwesenheits-Prüfsensor zurück, sofern dieser `home` oder `not_home` liefert. Sind beide Quellen nicht auswertbar, bleibt der bisherige Anwesenheits-Helfer unverändert.
+Die übergeordnete OwnTracks-Anwesenheits-Automation verwendet bei verfügbarem Radarsensor (`on` oder `off`) den **gespeicherten Radar-Helfer**, um den normalen Anwesenheits-Helfer der betreffenden Person zu aktualisieren. Ist der Radarsensor `unknown` oder `unavailable`, greift sie auf den zugehörigen Anwesenheits-Prüfsensor zurück, sofern dieser `home`, `Home_Erweitert` oder `not_home` liefert.
 
+Der erweiterte Anwesenheits-Helfer dieser Person wird unabhängig von der Radar-Auswertung anhand des OwnTracks-Prüfsensors aktualisiert:
+
+| OwnTracks-Prüfsensor | Erweiterter Anwesenheits-Helfer |
+|---|---|
+| `home` | `on` |
+| `Home_Erweitert` | `on` |
+| `not_home` | `off` |
+| `unknown` oder `unavailable` | Bisherigen Zustand beibehalten |
+
+Ist der Radarsensor `on` oder `off`, wird der normale Anwesenheits-Helfer anhand des gespeicherten Radar-Helfers aktualisiert.
+
+Steht der Radar-Helfer dabei nicht auf `on`, wird der normale Anwesenheits-Helfer ausgeschaltet.
+
+Ist der Radarsensor `unknown` oder `unavailable`, verwendet die Automation den OwnTracks-Prüfsensor als Rückfallquelle. Bei ungültigen Werten dieses Prüfsensors bleibt der bisherige Anwesenheitszustand erhalten.
 
 > [!WICHTIG]
 > Die Radar-Auswertung verwendet bei verfügbarem Radarsensor den verzögerten Radar-Helfer und nicht unmittelbar den aktuellen Zustand des Sensors.
 >
-> Nach einem Home-Assistant-Neustart wird der aktuelle Radarzustand erneut geprüft und die entsprechende Verzögerung von 10 beziehungsweise 30 Minuten neu gestartet. Eine zuvor bereits abgelaufene Wartezeit wird dabei nicht berücksichtigt.
-
+> Nach einem Home-Assistant-Neustart wird der aktuelle Radarzustand erneut geprüft und die entsprechende Verzögerung von 1 beziehungsweise 30 Minuten neu gestartet. Eine zuvor bereits abgelaufene Wartezeit wird dabei nicht berücksichtigt.
 
 ## Warum separate Anwesenheits-Helfer verwendet werden
 
@@ -147,6 +178,7 @@ Die Verwendung separater Helfer bietet mehrere Vorteile:
 - **Einheitliche Zustände:** Nachfolgende Automationen verwenden ausschließlich `on` und `off`.
 - **Unabhängigkeit:** Die verwendete Standort-App kann ausgetauscht werden, ohne sämtliche nachfolgenden Automationen anzupassen.
 - **Fehlerbehandlung:** Bei `unknown` oder `unavailable` bleibt der zuletzt gespeicherte Anwesenheitsstatus erhalten.
+- **Getrennte Zonen-Auswertung:** Die normale und die erweiterte Anwesenheit können von nachfolgenden Automationen unabhängig voneinander verwendet werden.
 
 Damit bilden die Anwesenheits-Helfer die zentrale Schnittstelle zwischen der Standorterkennung und der Raumklimasteuerung.
 
@@ -154,7 +186,7 @@ Damit bilden die Anwesenheits-Helfer die zentrale Schnittstelle zwischen der Sta
 
 Die Anwesenheits-Helfer bilden eine zentrale Grundlage für die Raumklimasteuerung.
 
-Die Raumklimasteuerung kann anhand der Helfer feststellen, ob sich relevante Personen zu Hause befinden.
+Die Raumklimasteuerung kann anhand der normalen Anwesenheits-Helfer feststellen, ob sich relevante Personen innerhalb der Home-Zone befinden. Über die erweiterten Anwesenheits-Helfer kann zusätzlich berücksichtigt werden, ob sich Personen innerhalb der erweiterten Zone aufhalten.
 
 Zusätzlich kann der separat erfasste Home-Office-Status berücksichtigt werden, um die Anwesenheit im Zusammenhang mit einem Arbeitstag auszuwerten.
 
@@ -164,14 +196,14 @@ Die konkrete Steuerungslogik wird unabhängig von der Standorterkennung umgesetz
 
 ## 🔗 Verwendung & Verknüpfungen
 
-- [OwnTracks-Anwesenheits-Automation](../skripte/home-assistant/automationen/aktualisierung-owntracks-anwesenheit-home.yaml) – automatische Aktualisierung der Anwesenheits-Helfer
-- [Radar-Anwesenheits-Automation](../skripte/home-assistant/automationen/aktualisierung-radar-anwesenheit-home.yaml) – verzögerte Auswertung der Radar-Präsenz
 - [Freebox](../apps/freebox.md) – Routerintegration und bewusst deaktivierte Geräte
 - [Home-Office-Automation](../skripte/home-assistant/automationen/aktualisierung-status-home-office.yaml) – automatische Aktualisierung des Home-Office-Helfers
 - [Mobilgeräte-Sensoren](../skripte/home-assistant/sensoren/mobilgeraete.yaml) – Definition der Anwesenheits-, Radar- und Home-Office-Helfer sowie der Prüf-Sensoren
 - [OwnTracks](../apps/own-tracks.md) – Einrichtung der OwnTracks-Integration in Home Assistant
 - [OwnTracks – Android](../externe-systeme/mobilgeraete/own-tracks-android.md) – Konfiguration auf Android-Smartphones
 - [OwnTracks – iOS](../externe-systeme/mobilgeraete/own-tracks-ios.md) – Konfiguration auf iPhones
+- [OwnTracks-Anwesenheits-Automation](../skripte/home-assistant/automationen/aktualisierung-owntracks-anwesenheit-home.yaml) – automatische Aktualisierung der normalen und erweiterten Anwesenheits-Helfer
+- [Radar-Anwesenheits-Automation](../skripte/home-assistant/automationen/aktualisierung-radar-anwesenheit-home.yaml) – verzögerte Auswertung der Radar-Präsenz
 
 ---
 

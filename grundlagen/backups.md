@@ -150,8 +150,6 @@ Der Helfer enthält dadurch Datum und Uhrzeit des letzten erfolgreich abgeschlos
 
 Ein erfolgreicher Kopierlauf bedeutet nicht zwingend, dass neue Backup-Dateien übertragen wurden. Auch wenn bereits alle Dateien vorhanden sind und kein Kopierfehler festgestellt wird, kann der Zeitstempel aktualisiert werden.
 
-Der Helfer enthält dadurch Datum und Uhrzeit der letzten erfolgreichen Windows-Sicherung.
-
 Der Zeitpunkt wird im Netzwerk-Dashboard angezeigt.
 
 Kann nur die Rückmeldung an Home Assistant nicht ausgeführt werden, bleibt die erfolgreich abgeschlossene Windows-Sicherung davon unberührt. Das PowerShell-Skript gibt in diesem Fall eine Warnung aus.
@@ -162,9 +160,9 @@ Für die Darstellung der Backup-Zeitpunkte werden drei Template-Sensoren verwend
 
 | Sensor | Verwendung |
 |---|---|
-| `sensor.backup_last_successful_automatic_backup_anzeige` | Letztes erfolgreiches automatisches Home-Assistant-Backup |
+| `sensor.letztes_erfolgreiches_automatisches_backup_anzeige` | Letztes erfolgreiches automatisches Home-Assistant-Backup |
 | `sensor.letzte_windows_sicherung_anzeige` | Letzte erfolgreiche Windows-Sicherung |
-| `sensor.backup_next_scheduled_automatic_backup_anzeige` | Nächstes geplantes automatisches Home-Assistant-Backup |
+| `sensor.nachstes_geplantes_automatisches_backup_datum` | Nächstes geplantes automatisches Home-Assistant-Backup |
 
 Die Template-Sensoren bereiten die vorhandenen Zeitangaben im Format `TT.MM.JJJJ HH:MM` auf. Ist der jeweilige Ausgangswert nicht verfügbar, wird `Unbekannt` angezeigt.
 

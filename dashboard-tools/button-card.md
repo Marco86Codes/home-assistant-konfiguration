@@ -4,10 +4,10 @@ Die **Button Card** (`custom:button-card`) ist eine benutzerdefinierte Dashboard
 
 ## Installation
 
-Die Installation erfolgt über **HACS**:
+Die Installation erfolgt über den **Home Assistant Marketplace**:
 
-1. **HACS** in Home Assistant öffnen.
-2. Nach **button-card** suchen.
+1. **Marketplace** in Home Assistant öffnen.
+2. Nach `button-card` suchen.
 3. **Button Card** auswählen und herunterladen.
 4. Das Home-Assistant-Dashboard im Browser neu laden.
 
@@ -26,16 +26,16 @@ show_state: true
 
 Wird die Karte korrekt angezeigt, ist die Einbindung erfolgreich. Die Entität `sun.sun` dient nur als Beispiel.
 
+## Nützliche Links & Quellen
+
+- [Button Card – Dokumentation](https://custom-cards.github.io/button-card/stable/)
+- [Button Card – GitHub](https://github.com/custom-cards/button-card)
+- [Button Card – Installation](https://custom-cards.github.io/button-card/stable/installation/)
+
 ## 🔗 Verwendung & Verknüpfungen
 
 - [Dashboard](../grundlagen/dashboard.md) – allgemeiner Aufbau und verwendete Dashboard-Tools
 - [Home Assistant – dashboard.yaml](../skripte/home-assistant/dashboard.yaml) – vollständige Dashboard-Konfiguration
-
-## Nützliche Links & Quellen
-
-- [Button Card – GitHub](https://github.com/custom-cards/button-card)
-- [Button Card – Dokumentation](https://custom-cards.github.io/button-card/stable/)
-- [Button Card – Installation](https://custom-cards.github.io/button-card/stable/installation/)
 
 ---
 

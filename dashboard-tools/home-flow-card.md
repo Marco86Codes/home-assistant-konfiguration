@@ -9,9 +9,6 @@ Die Erweiterung visualisiert Leistungswerte und Verbindungen zwischen verschiede
 
 Die **Home Flow Card** wurde über den Home Assistant Marketplace installiert.
 
-> [!WICHTIG]
-> Die Home Flow Card ist eine benutzerdefinierte Dashboard-Karte. Es handelt sich nicht um eine eigenständige Home-Assistant-App oder Geräteintegration.
-
 ## Verwendung
 
 Die Home Flow Card stellt Komponenten als Knoten dar, die über Verbindungen miteinander verknüpft werden.
@@ -36,9 +33,7 @@ Die einzelnen Komponenten werden über Knoten und Verbindungen zu einem gemeinsa
 
 ## Konfiguration
 
-Die Konfiguration der Home Flow Card ist Bestandteil der zentralen `dashboard.yaml`.
-
-Dort werden die Knoten, Verbindungen, Positionen und Darstellungseinstellungen festgelegt.
+Die Kartenkonfiguration legt die Knoten, Verbindungen, Positionen und Darstellungseinstellungen fest.
 
 ## Nützliche Links & Quellen
 

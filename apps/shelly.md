@@ -14,9 +14,6 @@ Die Shelly-Integration wurde von Home Assistant automatisch erkannt.
 3. Die Einrichtung der **Shelly**-Integration bestätigen.
 4. Prüfen, ob das Gerät und seine Entitäten verfügbar sind.
 
-> [!WICHTIG]
-> **Shelly** wird in Home Assistant als Integration eingerichtet. Eine separat installierte Home-Assistant-App ist nicht erforderlich.
-
 ## Konfiguration
 
 ### Gerätebezeichnung
@@ -49,8 +46,6 @@ Die Leistungswerte werden in Watt (W) angegeben.
 Ein nativer Sensor für die aufsummierte Netzleistung aller drei Phasen wurde von der Integration nicht bereitgestellt.
 
 Die Gesamtleistung wird deshalb über den eigenen Template-Sensor `sensor.shelly_netzleistung_gesamt` berechnet.
-
-Die zugehörige YAML-Konfiguration befindet sich in `solarsteuerung.yaml`.
 
 ### Vorzeichen der Netzleistung
 

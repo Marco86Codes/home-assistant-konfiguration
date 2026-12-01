@@ -9,9 +9,6 @@ Die Erweiterung ermöglicht es, Werte aus Home-Assistant-Entitäten dynamisch in
 
 Die **Config Template Card** wurde über den Home Assistant Marketplace installiert.
 
-> [!WICHTIG]
-> Die Config Template Card ist eine benutzerdefinierte Dashboard-Karte. Es handelt sich nicht um eine eigenständige Home-Assistant-App oder Geräteintegration.
-
 ## Verwendung
 
 Die Config Template Card wird für dynamische Kartendarstellungen verwendet, deren Eigenschaften von aktuellen Entitätszuständen oder berechneten Werten abhängen.

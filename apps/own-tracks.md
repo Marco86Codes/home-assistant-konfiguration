@@ -44,7 +44,7 @@ Die Geräte-Tracker enthalten unter anderem GPS-Koordinaten, die GPS-Genauigkeit
 
 Das Attribut `in_zones` enthält die geografischen Zonen, denen Home Assistant den aktuellen Standort des Smartphones zuordnet.
 
-Die weitere Verarbeitung der Standortdaten und die ergänzende Radar-Anwesenheitserkennung aufgrund der nicht immer zuverlässigen Standortübertragung durch iOS-Geräte sind in der Dokumentation zur Anwesenheitserkennung beschrieben.
+In dieser Installation wird die Anwesenheit ergänzend über eine Radar-Erkennung ermittelt, da sich die Standortübertragung auf den eingesetzten iOS-Geräten in der Praxis als nicht durchgehend zuverlässig erwiesen hat.
 
 ## Funktionstest
 
@@ -64,8 +64,8 @@ Die Standortübertragung über OwnTracks wurde erfolgreich getestet.
 
 ## 🔗 Verwendung & Verknüpfungen
 
-- [Anwesenheits-Automation](../skripte/home-assistant/automationen/aktualisierung-owntracks-anwesenheit-home.yaml) – aktualisiert die Anwesenheits-Helfer anhand der Handy-Tracker
 - [Anwesenheitserkennung](../grundlagen/anwesenheitserkennung.md) – zentrale Verarbeitung der Anwesenheitsinformationen einschließlich Radar
+- [Anwesenheits-Automation](../skripte/home-assistant/automationen/aktualisierung-owntracks-anwesenheit-home.yaml) – aktualisiert die Anwesenheits-Helfer anhand der Handy-Tracker
 - [Radar-Anwesenheits-Automation](../skripte/home-assistant/automationen/aktualisierung-radar-anwesenheit-home.yaml) – zeitverzögerte Radar-Erkennung
 - [OwnTracks – Android](../externe-systeme/mobilgeraete/own-tracks-android.md) – Einrichtung auf Android-Smartphones
 - [OwnTracks – iOS](../externe-systeme/mobilgeraete/own-tracks-ios.md) – Einrichtung auf iPhones

@@ -1,4 +1,4 @@
-# Anonymisiertes Beispiel – Entitäten und Geräte-ID an die eigene Installation anpassen.
+# Entity-ID und Label an die eigene Installation anpassen.
 alias: Heizung Statuswechsel
 description: ''
 triggers:

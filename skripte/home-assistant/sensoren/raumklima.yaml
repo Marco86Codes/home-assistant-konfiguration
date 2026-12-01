@@ -1,5 +1,14 @@
-# Anonymisierte Beispielkonfiguration – zwei Raumvarianten.
+# Anonymisierte Beispielkonfiguration – drei unterschiedliche Heizungsvarianten.
 # Raumbezogene Entitäten und Zeitfenster an die eigene Installation anpassen.
+#
+# Enthalten sind:
+# - eine Heizungssteuerung ohne Midea PortaSplit,
+# - eine Heizungssteuerung mit Midea PortaSplit und mehreren Fensterkontakten,
+# - eine Heizungssteuerung mit zeitabhängiger Anwesenheitslogik,
+# - die Solltemperatur-Berechnung der Midea PortaSplit.
+#
+# Für die Anwesenheitslogik wird eine Beispielperson verwendet.
+
 input_boolean:
   # ------------------------------------------------------
   # STATUS HEIZUNG - EIN ODER AUS
@@ -62,13 +71,24 @@ input_select:
       - Demontiert
     icon: mdi:air-conditioner
 
+  # ------------------------------------------------------
+  # ANWESENHEITSMODUS - BEISPIELPERSON
+  # ------------------------------------------------------
+  raumklima_anwesenheit_beispiel:
+    name: Raumklima Anwesenheit Beispiel
+    options:
+      - Automatik
+      - Anwesend
+      - Abwesend
+    icon: mdi:account-switch
+
 template:
   - sensor:
       # ------------------------------------------------------
-      # HEIZUNG RAUM 1 – STEUERUNG (OHNE MIDEA PORTASPLIT)
+      # HEIZUNG RAUM BEISPIEL – STEUERUNG (OHNE MIDEA)
       # ------------------------------------------------------
-      - name: "Heizung Raum1 Steuerung"
-        unique_id: heizung_raum1_steuerung
+      - name: "Heizung Raum Beispiel Steuerung"
+        unique_id: heizung_raum_beispiel_steuerung
         state: >
           {# ----------------------------------------------- #}
           {# RAUMSPEZIFISCHE EINSTELLUNGEN                   #}
@@ -82,15 +102,12 @@ template:
           {% set nacht_ende_wochenende = 8 %}
           {% set wochenendtage = [5, 6] %}
 
-          {% set anwesend =
-            is_state('input_boolean.anwesend_person2', 'on')
-            or (
-              is_state('input_boolean.anwesend_person1', 'on')
-              and is_state('input_boolean.home_office_person1', 'off')
-            )
-            or is_state('input_boolean.anwesend_person3','on')
-            or is_state('input_boolean.anwesend_person4','on')
-            or is_state('input_boolean.anwesend_person5','on')
+          {% set anwesend_home =
+            is_state('input_boolean.anwesend_beispiel', 'on')
+          %}
+
+          {% set anwesend_home_erweitert =
+            is_state('input_boolean.anwesend_beispiel_erweitert', 'on')
           %}
 
           {% set deaktiviert =
@@ -98,50 +115,79 @@ template:
           %}
 
           {% set fenster_offen =
-            is_state('binary_sensor.kontakt_fenster_raum1_contact', 'on')
+            is_state('binary_sensor.fenster_beispiel_contact', 'on')
           %}
 
           {% set midea_heizt = false %}
+
+          {% set modus =
+            states('input_select.raumklima_anwesenheit_beispiel')
+          %}
 
           {% set nacht_ende_aktiv =
             nacht_ende_wochenende
             if now().weekday() in wochenendtage
             else nacht_ende
-          %}         
+          %}
 
           {% if deaktiviert %}
             0
+
           {% elif fenster_offen %}
             1
+
           {% elif midea_heizt %}
             5
+
           {% elif now().hour >= nacht_start
                   or now().hour < nacht_ende_aktiv %}
             2
-          {% elif now().weekday() in arbeitstage
-                  and (
-                    (morgenabsenkung and now().hour < absenkung_start)
-                    or (
-                      absenkung_start <= now().hour < absenkung_ende
-                      and not anwesend
-                    )
-                  ) %}
+
+          {% elif modus == 'Automatik' %}
+            {% if (
+                now().weekday() in arbeitstage
+                and (
+                  (morgenabsenkung and now().hour < absenkung_start)
+                  or (
+                    absenkung_start <= now().hour < absenkung_ende
+                    and not anwesend_home
+                  )
+                )
+              ) or (
+                (now().weekday() not in arbeitstage
+                 or now().hour >= absenkung_ende)
+                and not anwesend_home_erweitert
+              ) %}
+              3
+            {% else %}
+              4
+            {% endif %}
+
+          {% elif modus == 'Anwesend' %}
+            {% if not anwesend_home_erweitert %}
+              3
+            {% else %}
+              4
+            {% endif %}
+
+          {% elif modus == 'Abwesend' %}
             3
+
           {% else %}
             4
           {% endif %}
 
       # ------------------------------------------------------
-      # HEIZUNG RAUM 2 – STEUERUNG (INKL. MIDEA PORTASPLIT)
+      # HEIZUNG RAUM BEISPIEL – STEUERUNG (MIT MIDEA)
       # ------------------------------------------------------
-      - name: "Heizung Raum2 Steuerung"
-        unique_id: heizung_raum2_steuerung
+      - name: "Heizung Raum Beispiel mit Midea Steuerung"
+        unique_id: heizung_raum_beispiel_mit_midea_steuerung
         state: >
           {# ----------------------------------------------- #}
           {# RAUMSPEZIFISCHE EINSTELLUNGEN                   #}
           {# ----------------------------------------------- #}
           {% set arbeitstage = [0, 1, 3, 4] %}
-          {% set absenkung_start = 8 %}
+          {% set absenkung_start = 7 %}
           {% set absenkung_ende = 15 %}
           {% set morgenabsenkung = true %}
           {% set nacht_start = 22 %}
@@ -149,12 +195,12 @@ template:
           {% set nacht_ende_wochenende = 8 %}
           {% set wochenendtage = [5, 6] %}
 
-          {% set anwesend =
-            is_state('input_boolean.anwesend_person2', 'on')
-            or (
-              is_state('input_boolean.anwesend_person1', 'on')
-              and is_state('input_boolean.home_office_person1', 'off')
-            )
+          {% set anwesend_home =
+            is_state('input_boolean.anwesend_beispiel', 'on')
+          %}
+
+          {% set anwesend_home_erweitert =
+            is_state('input_boolean.anwesend_beispiel_erweitert', 'on')
           %}
 
           {% set deaktiviert =
@@ -163,42 +209,168 @@ template:
 
           {% set fenster_offen =
             (
-              is_state('binary_sensor.kontakt_fenster_raum2_gross_contact', 'on')
+              is_state('binary_sensor.fenster_beispiel_gross_contact', 'on')
               and is_state('input_select.option_midea_portasplit', 'Demontiert')
             )
-            or is_state('binary_sensor.kontakt_fenster_raum2_klein_contact','on')
-            or is_state('binary_sensor.kontakt_fenster_nachbarraum_gross_contact', 'on')
-            or is_state('binary_sensor.kontakt_fenster_nachbarraum_klein_contact', 'on')
+            or is_state('binary_sensor.fenster_beispiel_klein_contact', 'on')
+            or is_state('binary_sensor.fenster_beispiel_zusatz1_contact', 'on')
+            or is_state('binary_sensor.fenster_beispiel_zusatz2_contact', 'on')
           %}
 
           {% set midea_heizt =
             is_state('input_boolean.status_midea_portasplit', 'on')
           %}
 
+          {% set modus =
+            states('input_select.raumklima_anwesenheit_beispiel')
+          %}
+
           {% set nacht_ende_aktiv =
             nacht_ende_wochenende
             if now().weekday() in wochenendtage
             else nacht_ende
-          %}         
+          %}
 
           {% if deaktiviert %}
             0
+
           {% elif fenster_offen %}
             1
+
           {% elif midea_heizt %}
             5
+
           {% elif now().hour >= nacht_start
                   or now().hour < nacht_ende_aktiv %}
             2
-          {% elif now().weekday() in arbeitstage
-                  and (
-                    (morgenabsenkung and now().hour < absenkung_start)
-                    or (
-                      absenkung_start <= now().hour < absenkung_ende
-                      and not anwesend
-                    )
-                  ) %}
+
+          {% elif modus == 'Automatik' %}
+            {% if (
+                now().weekday() in arbeitstage
+                and (
+                  (morgenabsenkung and now().hour < absenkung_start)
+                  or (
+                    absenkung_start <= now().hour < absenkung_ende
+                    and not anwesend_home
+                  )
+                )
+              ) or (
+                (now().weekday() not in arbeitstage
+                 or now().hour >= absenkung_ende)
+                and not anwesend_home_erweitert
+              ) %}
+              3
+            {% else %}
+              4
+            {% endif %}
+
+          {% elif modus == 'Anwesend' %}
+            {% if not anwesend_home_erweitert %}
+              3
+            {% else %}
+              4
+            {% endif %}
+
+          {% elif modus == 'Abwesend' %}
             3
+
+          {% else %}
+            4
+          {% endif %}
+
+      # ------------------------------------------------------
+      # HEIZUNG RAUM BEISPIEL – STEUERUNG
+      # MIT ZEITABHÄNGIGER ANWESENHEIT
+      # ------------------------------------------------------
+      - name: "Heizung Raum Beispiel zeitabhängige Anwesenheit Steuerung"
+        unique_id: heizung_raum_beispiel_zeitabhaengige_anwesenheit_steuerung
+        state: >
+          {# ----------------------------------------------- #}
+          {# RAUMSPEZIFISCHE EINSTELLUNGEN                   #}
+          {# ----------------------------------------------- #}
+          {% set arbeitstage = [0, 1, 2, 3, 4] %}
+          {% set absenkung_start = 7 %}
+          {% set absenkung_ende = 15 %}
+          {% set morgenabsenkung = false %}
+          {% set nacht_start = 22 %}
+          {% set nacht_ende = 5 %}
+          {% set nacht_ende_wochenende = 8 %}
+          {% set wochenendtage = [5, 6] %}
+
+          {% set anwesend_home =
+            True if now().weekday() in arbeitstage
+              and 11 <= now().hour <= 12
+            else is_state('input_boolean.anwesend_beispiel', 'on')
+          %}
+
+          {% set anwesend_home_erweitert =
+            is_state('input_boolean.anwesend_beispiel_erweitert', 'on')
+          %}
+
+          {% set deaktiviert =
+            is_state('input_boolean.status_heizung', 'off')
+          %}
+
+          {% set fenster_offen =
+            is_state('binary_sensor.fenster_beispiel_links_contact', 'on')
+            or is_state('binary_sensor.fenster_beispiel_rechts_contact', 'on')
+          %}
+
+          {% set midea_heizt = false %}
+
+          {% set modus =
+            states('input_select.raumklima_anwesenheit_beispiel')
+          %}
+
+          {% set nacht_ende_aktiv =
+            nacht_ende_wochenende
+            if now().weekday() in wochenendtage
+            else nacht_ende
+          %}
+
+          {% if deaktiviert %}
+            0
+
+          {% elif fenster_offen %}
+            1
+
+          {% elif midea_heizt %}
+            5
+
+          {% elif now().hour >= nacht_start
+                  or now().hour < nacht_ende_aktiv %}
+            2
+
+          {% elif modus == 'Automatik' %}
+            {% if (
+                now().weekday() in arbeitstage
+                and (
+                  (morgenabsenkung and now().hour < absenkung_start)
+                  or (
+                    absenkung_start <= now().hour < absenkung_ende
+                    and not anwesend_home
+                  )
+                )
+              ) or (
+                (now().weekday() not in arbeitstage
+                 or now().hour >= absenkung_ende)
+                and not anwesend_home_erweitert
+              ) %}
+              3
+            {% else %}
+              4
+            {% endif %}
+
+          {% elif modus == 'Anwesend' %}
+            {% if not anwesend_home_erweitert %}
+              3
+            {% else %}
+              4
+            {% endif %}
+
+          {% elif modus == 'Abwesend' %}
+            3
+
           {% else %}
             4
           {% endif %}

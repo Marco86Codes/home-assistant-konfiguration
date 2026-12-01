@@ -16,10 +16,10 @@ Folgende Konfiguration wird verwendet:
 | URL | URL aus dem Pop-up bei der Einrichtung der OwnTracks-Integration |
 | Authentifizierung (Authentication) | Aktiviert |
 | UserID | Eindeutige OwnTracks-Benutzerkennung |
-| Encryption Key | Verschlüsselungsschlüssel aus dem Pop-up bei der Einrichtung |
+| Encryption Key | Schlüssel für die Payload-Verschlüsselung aus dem Pop-up bei der Einrichtung |
 
 > [!WICHTIG]
-> Für die Authentifizierung wird ein zuvor angelegter Home-Assistant-Benutzer verwendet. Dieser darf nicht auf lokalen Zugriff begrenzt sein, damit die Standortübertragung auch außerhalb des Heimnetzwerks funktioniert. Die Verbindung erfolgt verschlüsselt über HTTPS.
+> Für die Authentifizierung wird in OwnTracks die entsprechende Einstellung aktiviert. Die `User ID` ist eine frei wählbare OwnTracks-Kennung. Ein zuvor angelegter Home-Assistant-Benutzer ist dafür nicht erforderlich. Die Verbindung erfolgt verschlüsselt über HTTPS.
 
 > [!WICHTIG]
 > Wird ein Smartphone ersetzt, sollte nach Möglichkeit die bisherige Geräte-ID in OwnTracks weiterverwendet werden, sofern diese weiterhin sinnvoll ist.
@@ -52,7 +52,7 @@ Die Standortberechtigung und die aktivierte Hintergrundaktualisierung unterstüt
 
 ## Ergänzende Radar-Anwesenheitserkennung
 
-Da die Standortmeldungen auf iPhones im bisherigen Betrieb nicht immer zuverlässig beziehungsweise zeitnah eintreffen, wird für eine Person zusätzlich ein Radar-Präsenzsensor verwendet. Die Kombination der Signale und die zeitverzögerte Radar-Auswertung sind zentral in der [Anwesenheitserkennung](../../grundlagen/anwesenheitserkennung.md) dokumentiert. Diese Radar-Ergänzung ist keine zusätzliche Einstellung in OwnTracks.
+Da die Standortmeldungen auf iPhones im bisherigen Betrieb nicht immer zuverlässig beziehungsweise zeitnah eintreffen, wird für eine Person zusätzlich ein Radar-Präsenzsensor verwendet. Die Kombination der Signale und die zeitverzögerte Radar-Auswertung sind Teil des übergreifenden Anwesenheitskonzepts. Diese Radar-Ergänzung ist keine zusätzliche Einstellung in OwnTracks.
 
 ## Funktionstest
 
@@ -64,10 +64,15 @@ Dabei wird geprüft, ob die GPS-Koordinaten aktualisiert werden und das Attribut
 
 Die Standortübertragung über OwnTracks wurde erfolgreich getestet.
 
+## Nützliche Links & Quellen
+
+- [OwnTracks – Home Assistant](https://www.home-assistant.io/integrations/owntracks/) – offizielle Anleitung zur Einrichtung der Integration und iOS-App
+- [OwnTracks – Payload Encryption](https://owntracks.org/booklet/features/encrypt/) – Beschreibung der Payload-Verschlüsselung
+
 ## 🔗 Verwendung & Verknüpfungen
 
-- [OwnTracks – Home Assistant](../../apps/own-tracks.md) – Einrichtung der OwnTracks-Integration in Home Assistant
 - [Anwesenheitserkennung](../../grundlagen/anwesenheitserkennung.md) – Gesamtkonzept und Verarbeitung der Standortdaten
+- [OwnTracks – Home Assistant](../../apps/own-tracks.md) – Einrichtung der OwnTracks-Integration in Home Assistant
 
 ---
 

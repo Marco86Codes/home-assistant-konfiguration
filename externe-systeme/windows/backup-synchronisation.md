@@ -1,4 +1,3 @@
-
 # Windows-Backup-Synchronisation
 
 Diese Dokumentation beschreibt die technische Einrichtung der automatischen Übertragung von Home-Assistant-Backups auf einen Windows-PC und die anschließende Synchronisierung mit Proton Drive.
@@ -239,7 +238,7 @@ Argumente:
 -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "<BACKUP-BASISPFAD>\HomeAssistant\Skripte\home-assistant-backup.ps1"
 ```
 
-Starten in: <BACKUP-BASISPFAD>\HomeAssistant\Skripte
+**Starten in:** `<BACKUP-BASISPFAD>\HomeAssistant\Skripte`
 
 Verwendete Parameter:
 
@@ -279,7 +278,7 @@ Damit wird insbesondere verhindert, dass mehrere Instanzen des Backup-Skripts gl
 
 ## Proton Drive
 
-Der lokale Sicherungsordner HomeAssistant befindet sich unterhalb des für die Synchronisierung mit Proton Drive ausgewählten Basisverzeichnisses.
+Der lokale Sicherungsordner `HomeAssistant` befindet sich unterhalb des für die Synchronisierung mit Proton Drive ausgewählten Basisverzeichnisses.
 
 Dieser Ordner wird mit der offiziellen **Proton Drive Windows-App** über die Funktion **„Mein Computer“** synchronisiert.
 

@@ -34,7 +34,7 @@ Für die Rechtschreibprüfung deutscher Kommentare und YAML-Dateien wurde die Er
 ### Installation des Sprachpakets
 
 1. **Studio Code Server** öffnen.
-2. Mit **Strg + Umschalt + X** die Erweiterungsverwaltung öffnen.
+2. Mit `Strg + Umschalt + X` die Erweiterungsverwaltung öffnen.
 3. Nach **German – Code Spell Checker** suchen.
 4. Die Erweiterung von **Street Side Software** auswählen.
 5. **Installieren** anklicken.
@@ -44,7 +44,7 @@ Die Erweiterung **Code Spell Checker** wird ebenfalls benötigt.
 
 ### Spracheinstellungen
 
-1. In **Studio Code Server** mit **Strg + Umschalt + P** die Befehlspalette öffnen.
+1. In **Studio Code Server** mit `Strg + Umschalt + P` die Befehlspalette öffnen.
 2. **Preferences: Open User Settings (JSON)** auswählen.
 3. In der geöffneten `settings.json` bis zum Ende der Datei scrollen.
 4. Die neuen Einstellungen unmittelbar vor der letzten schließenden geschweiften Klammer `}` ergänzen.
@@ -69,7 +69,7 @@ Dieser Abschnitt wird folgendermaßen erweitert:
 }
 ```
 
-5. Die Änderungen mit **Strg + S** speichern.
+5. Die Änderungen mit `Strg + S` speichern.
 
 Die neuen Einstellungen werden innerhalb der bestehenden `settings.json` auf der obersten Ebene ergänzt. Alle übrigen Einstellungen bleiben unverändert.
 
@@ -84,8 +84,6 @@ Die Einstellung `editor.unicodeHighlight.nonBasicASCII` deaktiviert die Hervorhe
 ## Home-Assistant-Konfiguration
 
 Studio Code Server wird zur Bearbeitung der zentralen `configuration.yaml` und der thematisch gegliederten Home-Assistant-Packages verwendet.
-
-Die Verzeichnisstruktur, die Package-Einbindung und die Prüfung der YAML-Konfiguration sind in der Grundlagen-Dokumentation beschrieben.
 
 ## Nützliche Links & Quellen
 
