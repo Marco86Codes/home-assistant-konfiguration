@@ -1,0 +1,6 @@
+# Private lokale Konfiguration
+config.ps1
+
+# Lokale Quelldateien und Sicherungskopien der Ablaufdiagramme
+*.drawio
+*.drawio.bkp

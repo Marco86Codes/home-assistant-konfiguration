@@ -1,0 +1,104 @@
+# Anonymisiertes Beispiel – Entitäten an die eigene Installation anpassen.
+alias: Aktualisierung OwnTracks Anwesenheit Mittagspause
+description: >-
+  Aktiviert den Mittagspausen-Merker werktags um 11 Uhr nur bei
+  Raumklima-Automatik. Prüft ab 12:30 Uhr die Anwesenheit und
+  deaktiviert den Merker bei Abwesenheit. Spätestens um 13:30 Uhr
+  wird der Merker unabhängig vom Anwesenheitsstatus ausgeschaltet.
+triggers:
+  - trigger: time
+    at: "11:00:00"
+    weekday:
+      - mon
+      - tue
+      - wed
+      - thu
+      - fri
+    id: start
+  - trigger: time
+    at: "12:30:00"
+    weekday:
+      - mon
+      - tue
+      - wed
+      - thu
+      - fri
+    id: pruefung
+  - trigger: state
+    entity_id: sensor.beispiel_anwesenheit_prufung
+    id: status
+  - trigger: time
+    at: "13:30:00"
+    weekday:
+      - mon
+      - tue
+      - wed
+      - thu
+      - fri
+    id: ende
+conditions: []
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: start
+          - condition: state
+            entity_id: input_select.raumklima_anwesenheit_beispiel
+            state: "Automatik"
+        sequence:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.anwesend_beispiel_mittagspause
+      - conditions:
+          - condition: trigger
+            id: pruefung
+          - condition: state
+            entity_id: input_boolean.anwesend_beispiel_mittagspause
+            state: "on"
+          - condition: state
+            entity_id: input_select.raumklima_anwesenheit_beispiel
+            state: "Automatik"
+          - condition: template
+            value_template: >
+              {{ states('sensor.beispiel_anwesenheit_prufung') in ['not_home', 'Home_Erweitert'] }}
+        sequence:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.anwesend_beispiel_mittagspause
+      - conditions:
+          - condition: trigger
+            id: status
+          - condition: time
+            after: "12:30:00"
+            before: "13:30:00"
+            weekday:
+              - mon
+              - tue
+              - wed
+              - thu
+              - fri
+          - condition: state
+            entity_id: input_boolean.anwesend_beispiel_mittagspause
+            state: "on"
+          - condition: state
+            entity_id: input_select.raumklima_anwesenheit_beispiel
+            state: "Automatik"
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and trigger.to_state.state in ['not_home', 'Home_Erweitert'] }}
+        sequence:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.anwesend_beispiel_mittagspause
+      - conditions:
+          - condition: trigger
+            id: ende
+          - condition: state
+            entity_id: input_boolean.anwesend_beispiel_mittagspause
+            state: "on"
+        sequence:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.anwesend_beispiel_mittagspause
+mode: queued
+max: 10

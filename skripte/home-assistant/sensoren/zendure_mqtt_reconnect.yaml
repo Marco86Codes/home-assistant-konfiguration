@@ -1,0 +1,8 @@
+# Anonymisiertes Beispiel – IP-Adressen, Seriennummer und MQTT-Zugangsdaten an die eigene Installation anpassen.
+
+shell_command:
+  wakeup_zendure_beispiel: >-
+    curl --max-time 15 -sS -X POST
+    http://<IP Zendure>/rpc
+    -H "Content-Type: application/json"
+    -d '{"sn":"<Seriennummer Zendure>","method":"HA.Mqtt.SetConfig","params":{"config":{"enable":true,"server":"<IP Home Assistant>","port":1883,"protocol":"mqtt","username":"<MQTT Username>","password":"<Passwort MQTT User>"}}}'

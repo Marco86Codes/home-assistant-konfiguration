@@ -1,0 +1,98 @@
+# Anonymisiertes Beispiel – Entitäten an die eigene Installation anpassen.
+alias: Zendure Mindest-SoC Unterschreitung
+description: Bei SoC-Abweichung auf INPUT umschalten und bis zum Mindest-SoC laden
+triggers:
+  - trigger: state
+    entity_id:
+      - sensor.solarflow_800_plus_1_electric_level
+      - sensor.solarflow_800_plus_2_electric_level
+  - trigger: state
+    entity_id: sensor.solarflow_800_plus_1_solar_power1
+    to: '0'
+    for:
+      minutes: 5
+  - trigger: state
+    entity_id: sensor.solarflow_800_plus_2_solar_power1
+    to: '0'
+    for:
+      minutes: 5
+conditions: []
+actions:
+  - if:
+      - condition: template
+        value_template: |
+          {{
+            states('number.solarflow_800_plus_1_min_soc') | float(0)
+            -
+            states('sensor.solarflow_800_plus_1_electric_level') | float(0)
+            >
+            states('number.solarflow_800_plus_1_min_soc') | float(0) * 0.2
+          }}
+      - condition: template
+        value_template: >
+          {{ states('sensor.solarflow_800_plus_1_output_pack_power') | float(-1)
+          == 0 }}
+    then:
+      - action: select.select_option
+        target:
+          entity_id: select.solarflow_800_plus_1_ac_mode
+        data:
+          option: input
+      - action: number.set_value
+        target:
+          entity_id: number.solarflow_800_plus_1_input_limit
+        data:
+          value: 200
+      - wait_template: |
+          {{ states('sensor.solarflow_800_plus_1_electric_level') | float(0)
+             >= states('number.solarflow_800_plus_1_min_soc') | float(0) }}
+      - action: number.set_value
+        target:
+          entity_id: number.solarflow_800_plus_1_input_limit
+        data:
+          value: 0
+      - action: select.select_option
+        target:
+          entity_id: select.solarflow_800_plus_1_ac_mode
+        data:
+          option: output
+  - if:
+      - condition: template
+        value_template: |
+          {{
+            states('number.solarflow_800_plus_2_min_soc') | float(0)
+            -
+            states('sensor.solarflow_800_plus_2_electric_level') | float(0)
+            >
+            states('number.solarflow_800_plus_2_min_soc') | float(0) * 0.2
+          }}
+      - condition: template
+        value_template: >
+          {{ states('sensor.solarflow_800_plus_2_output_pack_power') | float(-1)
+          == 0 }}
+    then:
+      - action: select.select_option
+        target:
+          entity_id: select.solarflow_800_plus_2_ac_mode
+        data:
+          option: input
+      - action: number.set_value
+        target:
+          entity_id: number.solarflow_800_plus_2_input_limit
+        data:
+          value: 200
+      - wait_template: |
+          {{ states('sensor.solarflow_800_plus_2_electric_level') | float(0)
+             >= states('number.solarflow_800_plus_2_min_soc') | float(0) }}
+      - action: number.set_value
+        target:
+          entity_id: number.solarflow_800_plus_2_input_limit
+        data:
+          value: 0
+      - action: select.select_option
+        target:
+          entity_id: select.solarflow_800_plus_2_ac_mode
+        data:
+          option: output
+mode: parallel
+max: 10

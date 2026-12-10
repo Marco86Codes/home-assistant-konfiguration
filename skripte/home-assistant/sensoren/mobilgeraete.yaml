@@ -1,0 +1,38 @@
+input_boolean:
+  anwesend_beispiel:
+    name: Anwesend Beispiel
+    icon: mdi:account-check
+
+  anwesend_beispiel_erweitert:
+    name: Anwesend Beispiel Erweitert
+    icon: mdi:account-check
+
+  anwesend_beispiel_morgens:
+    name: Anwesend Beispiel Morgens
+    icon: mdi:account-check
+
+  anwesend_beispiel_mittagspause:
+    name: Anwesend Beispiel Mittagspause
+    icon: mdi:account-check
+
+  anwesend_beispiel_radar:
+    name: Anwesend Beispiel Radar
+    icon: mdi:account-check
+
+  home_office_person2:
+    name: Home Office Person 2
+    icon: mdi:account-check
+
+template:
+  - sensor:
+      # ------------------------------------------------------
+      # BEISPIEL ANWESENHEIT - PRÜFUNG
+      # ------------------------------------------------------
+      - name: "Beispiel Anwesenheit Prüfung"
+        unique_id: beispiel_anwesenheit_prufung
+        icon: mdi:home-account
+        availability: >
+          {{ states('person.beispiel')
+            not in ['unknown', 'unavailable'] }}
+        state: >
+          {{ states('person.beispiel') }}

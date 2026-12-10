@@ -1,0 +1,95 @@
+# Anonymisiertes Beispiel – Entitäten an die eigene Installation anpassen.
+alias: Aktualisierung OwnTracks Anwesenheit Morgens
+description: >-
+  Setzt die Morgen-Anwesenheitsmerker um 22 Uhr und beim
+  nächtlichen HA-Neustart zurück. Aktualisiert die Merker bei An- und
+  Abwesenheitswechsel zwischen 04 und 08 Uhr, sofern die jeweilige
+  Raumklima-Anwesenheit nicht Abwesend ist.
+triggers:
+  - trigger: state
+    entity_id:
+      - sensor.person1_anwesenheit_prufung
+      - sensor.person2_anwesenheit_prufung
+      - sensor.person3_anwesenheit_prufung
+      - sensor.person4_anwesenheit_prufung
+      - sensor.person5_anwesenheit_prufung
+    id: status
+  - trigger: time
+    at: '22:00:00'
+    id: reset
+  - trigger: homeassistant
+    event: start
+    id: start
+conditions: []
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: reset
+        sequence:
+          - action: input_boolean.turn_on
+            target:
+              entity_id:
+                - input_boolean.anwesend_person1_morgens
+                - input_boolean.anwesend_person2_morgens
+                - input_boolean.anwesend_person3_morgens
+                - input_boolean.anwesend_person4_morgens
+                - input_boolean.anwesend_person5_morgens
+      - conditions:
+          - condition: trigger
+            id: start
+          - condition: time
+            after: '22:00:00'
+            before: '04:00:00'
+        sequence:
+          - action: input_boolean.turn_on
+            target:
+              entity_id:
+                - input_boolean.anwesend_person1_morgens
+                - input_boolean.anwesend_person2_morgens
+                - input_boolean.anwesend_person3_morgens
+                - input_boolean.anwesend_person4_morgens
+                - input_boolean.anwesend_person5_morgens
+      - conditions:
+          - condition: trigger
+            id: status
+          - condition: time
+            after: '04:00:00'
+            before: '08:00:00'
+        sequence:
+          - variables:
+              merker:
+                sensor.person1_anwesenheit_prufung: input_boolean.anwesend_person1_morgens
+                sensor.person2_anwesenheit_prufung: input_boolean.anwesend_person2_morgens
+                sensor.person3_anwesenheit_prufung: input_boolean.anwesend_person3_morgens
+                sensor.person4_anwesenheit_prufung: input_boolean.anwesend_person4_morgens
+                sensor.person5_anwesenheit_prufung: input_boolean.anwesend_person5_morgens
+              raumklima:
+                sensor.person1_anwesenheit_prufung: input_select.raumklima_anwesenheit_person1
+                sensor.person2_anwesenheit_prufung: input_select.raumklima_anwesenheit_person2
+                sensor.person3_anwesenheit_prufung: input_select.raumklima_anwesenheit_person3
+                sensor.person4_anwesenheit_prufung: input_select.raumklima_anwesenheit_person4
+                sensor.person5_anwesenheit_prufung: input_select.raumklima_anwesenheit_person5
+              ziel: '{{ merker[trigger.entity_id] }}'
+              raumklima_status: '{{ states(raumklima[trigger.entity_id]) | lower }}'
+          - condition: template
+            value_template: '{{ raumklima_status != ''abwesend'' }}'
+          - choose:
+              - conditions:
+                  - condition: template
+                    value_template: '{{ trigger.to_state.state == ''home'' }}'
+                sequence:
+                  - action: input_boolean.turn_on
+                    target:
+                      entity_id: '{{ ziel }}'
+              - conditions:
+                  - condition: template
+                    value_template: >-
+                      {{ trigger.to_state.state in ['not_home',
+                      'Home_Erweitert'] }}
+                sequence:
+                  - action: input_boolean.turn_off
+                    target:
+                      entity_id: '{{ ziel }}'
+mode: queued
+max: 10
