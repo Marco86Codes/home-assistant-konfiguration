@@ -277,9 +277,11 @@ Bei externer Temperaturmessung wird zusätzlich der numerische Messwert des exte
 
 Das Gebäude verfügt über eine ältere Gasheizung, deren Heizwasser über die vorhandenen Heizkörper verteilt wird.
 
-Der Ventilschließgrad (`valve_closing_degree`) der Heizkörperthermostate wurde bewusst auf 90 beziehungsweise 95 % begrenzt. Dadurch sollen die Heizkörperventile auch nach Erreichen der Solltemperatur nicht vollständig schließen, sondern eine geringe Restöffnung beibehalten.
+Der Ventilschließgrad (`valve_closing_degree`) der Heizkörperthermostate wird abhängig vom Abkühlverhalten des jeweiligen Raums eingestellt.
 
-Ziel dieser Einstellung ist es, bei laufender Heizwasserumwälzung einen gewissen Wasserdurchfluss weiterhin zu ermöglichen. Dadurch können die Heizkörper eine geringe Restwärme abgeben und kühlen während des laufenden Heizbetriebs weniger stark aus.
+In Räumen, die schneller auskühlen, wird der Ventilschließgrad bewusst auf **90 beziehungsweise 95 %** begrenzt. Dadurch schließen die Heizkörperventile auch nach Erreichen der Solltemperatur nicht vollständig, sondern behalten eine geringe Restöffnung bei. In Räumen, die ihre Wärme ausreichend lange halten, wird dagegen ein Ventilschließgrad von **100 %** verwendet. Dort können die Heizkörperventile bei Erreichen der Solltemperatur vollständig schließen, da keine zusätzliche Restöffnung erforderlich ist.
+
+Ziel dieser Einstellung ist es, bei laufender Heizwasserumwälzung einen gewissen Wasserdurchfluss weiterhin zu ermöglichen. Dadurch können die Heizkörper in den relevanten Räumen eine geringe Restwärme abgeben und kühlen während des laufenden Heizbetriebs weniger stark aus. 
 
 Gleichzeitig soll verhindert werden, dass durch das gleichzeitige vollständige Schließen mehrerer Heizkörperventile die Wärmeabnahme des Heizsystems zu stark reduziert wird.
 

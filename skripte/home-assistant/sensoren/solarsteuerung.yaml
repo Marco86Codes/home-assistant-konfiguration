@@ -160,36 +160,40 @@ template:
         unit_of_measurement: "%"
         state: >
           {% set bedarf = states('sensor.zendure_gesamt_ac_leistungsbedarf') | float(0) %}
-          {% set gesamt = states('sensor.zendure_gesamt_energie') | float(0) %}
 
           {% set soc1 = states('sensor.solarflow_800_plus_1_electric_level') | float(0) %}
           {% set soc2 = states('sensor.solarflow_800_plus_2_electric_level') | float(0) %}
 
-          {% set min1 = [
-            states('input_number.zendure_1_neuer_min_soc') | float(0),
-            states('number.solarflow_800_plus_1_min_soc') | float(0)
-          ] | max %}
-
-          {% set batterie1 = ([soc1 - min1, 0] | max) * 19.2 %}
           {% set pv1 = [states('sensor.zendure_1_pv_leistung') | float(0), 0] | max %}
+          {% set pv2 = [states('sensor.zendure_2_pv_leistung') | float(0), 0] | max %}
 
-          {% set energie1 = batterie1 + pv1 %}
           {% set max1 = states('sensor.zendure_1_maximale_ac_leistung') | float(0) %}
           {% set max2 = states('sensor.zendure_2_maximale_ac_leistung') | float(0) %}
 
-          {% if bedarf <= 0 or max1 + max2 <= 0 %}
+          {# Korrekturfaktor in Watt pro SoC-Prozentpunkt #}
+          {% set faktor = 20 %}
+
+          {# Gesamtbedarf unter Berücksichtigung der Leistungsgrenzen #}
+          {% set ziel = [bedarf, max1 + max2] | min %}
+
+          {% if ziel <= 0 or max1 + max2 <= 0 %}
             0
           {% else %}
-            {% set ziel = [bedarf, max1 + max2] | min %}
-            {% set gewicht = energie1 / gesamt if gesamt > 0 else 0.5 %}
 
-            {% set ausgleich = (soc1 - soc2) * 0.01 %}
-            {% set gewicht = [[gewicht + ausgleich, 0] | max, 1] | min %}
+            {# PV und SoC gemeinsam berücksichtigen #}
+            {% set roh1 = (ziel + pv1 - pv2 + (soc1 - soc2) * faktor) / 2 %}
 
-            {% set anteil = ziel * gewicht %}
-            {% set leistung = [max1, [ziel - max2, anteil] | max] | min %}
+            {# Mindestleistung, damit Zendure 2 den Rest übernehmen kann #}
+            {% set untergrenze = [0, ziel - max2] | max %}
 
-            {{ (leistung / ziel * 100) | round(2) }}
+            {# Maximale Leistung von Zendure 1 #}
+            {% set obergrenze = [max1, ziel] | min %}
+
+            {# Tatsächliche Soll-Leistung Zendure 1 #}
+            {% set leistung1 = [[roh1, untergrenze] | max, obergrenze] | min %}
+
+            {{ (leistung1 / ziel * 100) | round(2) }}
+
           {% endif %}
 
       # ------------------------------------------------------
@@ -302,13 +306,11 @@ template:
           {% set bedarf = states('sensor.zendure_gesamt_ac_leistungsbedarf') | float(0) %}
           {% set max1 = states('sensor.zendure_1_maximale_ac_leistung') | float(0) %}
           {% set max2 = states('sensor.zendure_2_maximale_ac_leistung') | float(0) %}
-          {% set anteil1 = states('sensor.zendure_1_leistungsanteil') | float(0) %}
 
           {% if bedarf <= 0 or max1 + max2 <= 0 %}
             0
           {% else %}
-            {% set ziel = [bedarf, max1 + max2] | min %}
-            {{ (100 - anteil1) | round(2) }}
+            {{ (100 - states('sensor.zendure_1_leistungsanteil') | float(0)) | round(2) }}
           {% endif %}
 
       # ------------------------------------------------------
@@ -395,32 +397,3 @@ template:
               + (states('sensor.solarflow_800_plus_2_output_home_power') | float(0))
             ) | round(1)
           }}
-
-      # ------------------------------------------------------
-      # ZENDURE – GESAMT ENERGIE
-      # ------------------------------------------------------
-      - name: "Zendure Gesamt Energie"
-        unique_id: zendure_gesamt_energie
-        unit_of_measurement: "W"
-        device_class: power
-        state_class: measurement
-        state: >
-          {% set soc1 = states('sensor.solarflow_800_plus_1_electric_level') | float(0) %}
-          {% set soc2 = states('sensor.solarflow_800_plus_2_electric_level') | float(0) %}
-
-          {% set min1 = [
-            states('input_number.zendure_1_neuer_min_soc') | float(0),
-            states('number.solarflow_800_plus_1_min_soc') | float(0)
-          ] | max %}
-          {% set min2 = [
-            states('input_number.zendure_2_neuer_min_soc') | float(0),
-            states('number.solarflow_800_plus_2_min_soc') | float(0)
-          ] | max %}
-
-          {% set batterie1 = ([soc1 - min1, 0] | max) * 19.2 %}
-          {% set batterie2 = ([soc2 - min2, 0] | max) * 19.2 %}
-
-          {% set pv1 = [states('sensor.zendure_1_pv_leistung') | float(0), 0] | max %}
-          {% set pv2 = [states('sensor.zendure_2_pv_leistung') | float(0), 0] | max %}
-
-          {{ (batterie1 + batterie2 + pv1 + pv2) | round(0) }}
