@@ -1580,64 +1580,6 @@ views:
                           color: black !important;
                         {% endif %}
                       }
-              - type: tile
-                entity: input_number.heizung_temperatur_standard
-                name: Standard
-                icon: none
-                show_entity_picture: false
-                vertical: true
-                tap_action:
-                  action: none
-                features_position: bottom
-                card_mod:
-                  style:
-                    .: |
-                      ha-card {
-                        background: transparent !important;
-                        box-shadow: none !important;
-                        border: none !important;
-                        margin-top: 0px !important;
-                        margin-bottom: -4px !important;
-                      }
-                      ha-tile-icon {
-                        display: none !important;
-                      }
-                    ha-tile-info$: |
-                      .primary {
-                        font-size: 14px !important;
-                      }
-                      .secondary {
-                        font-size: 16px !important;
-                      }
-              - type: tile
-                entity: input_number.heizung_temperatur_abgesenkt
-                name: Abgesenkt
-                icon: none
-                show_entity_picture: false
-                vertical: true
-                tap_action:
-                  action: none
-                features_position: bottom
-                card_mod:
-                  style:
-                    .: |
-                      ha-card {
-                        background: transparent !important;
-                        box-shadow: none !important;
-                        border: none !important;
-                        margin-top: 0px !important;
-                        margin-bottom: -4px !important;
-                      }
-                      ha-tile-icon {
-                        display: none !important;
-                      }
-                    ha-tile-info$: |
-                      .primary {
-                        font-size: 14px !important;
-                      }
-                      .secondary {
-                        font-size: 16px !important;
-                      }
           - square: false
             type: grid
             columns: 1
@@ -1759,6 +1701,140 @@ views:
                 entity_id: input_boolean.status_midea_portasplit
                 state:
                   - 'on'
+          - square: false
+            type: grid
+            columns: 5
+            cards:
+              - type: tile
+                entity: input_number.heizung_temperatur_minimum
+                name: Minimum
+                icon: none
+                vertical: true
+                tap_action:
+                  action: none
+                features_position: bottom
+                card_mod:
+                  style:
+                    .: |
+                      ha-card {
+                        height: 65px !important;
+                        min-height: 65px !important;
+                        padding: 2px !important;
+                        background: transparent !important;
+                        box-shadow: none !important;
+                        border: none !important;
+                      }
+                      ha-tile-icon {
+                        display: none !important;
+                      }
+                    ha-tile-info$: |
+                      .primary, .secondary {
+                        font-size: 14px !important;
+                      }
+              - type: tile
+                entity: input_number.heizung_temperatur_modus_abwesend
+                name: Abwesend
+                icon: none
+                vertical: true
+                tap_action:
+                  action: none
+                features_position: bottom
+                card_mod:
+                  style:
+                    .: |
+                      ha-card {
+                        height: 65px !important;
+                        min-height: 65px !important;
+                        padding: 2px !important;
+                        background: transparent !important;
+                        box-shadow: none !important;
+                        border: none !important;
+                      }
+                      ha-tile-icon {
+                        display: none !important;
+                      }
+                    ha-tile-info$: |
+                      .primary, .secondary {
+                        font-size: 14px !important;
+                      }
+              - type: tile
+                entity: input_number.heizung_temperatur_abgesenkt_stufe_2
+                name: Senkung 2
+                icon: none
+                vertical: true
+                tap_action:
+                  action: none
+                features_position: bottom
+                card_mod:
+                  style:
+                    .: |
+                      ha-card {
+                        height: 65px !important;
+                        min-height: 65px !important;
+                        padding: 2px !important;
+                        background: transparent !important;
+                        box-shadow: none !important;
+                        border: none !important;
+                      }
+                      ha-tile-icon {
+                        display: none !important;
+                      }
+                    ha-tile-info$: |
+                      .primary, .secondary {
+                        font-size: 14px !important;
+                      }
+              - type: tile
+                entity: input_number.heizung_temperatur_abgesenkt_stufe_1
+                name: Senkung 1
+                icon: none
+                vertical: true
+                tap_action:
+                  action: none
+                features_position: bottom
+                card_mod:
+                  style:
+                    .: |
+                      ha-card {
+                        height: 65px !important;
+                        min-height: 65px !important;
+                        padding: 2px !important;
+                        background: transparent !important;
+                        box-shadow: none !important;
+                        border: none !important;
+                      }
+                      ha-tile-icon {
+                        display: none !important;
+                      }
+                    ha-tile-info$: |
+                      .primary, .secondary {
+                        font-size: 14px !important;
+                      }
+              - type: tile
+                entity: input_number.heizung_temperatur_standard
+                name: Standard
+                icon: none
+                vertical: true
+                tap_action:
+                  action: none
+                features_position: bottom
+                card_mod:
+                  style:
+                    .: |
+                      ha-card {
+                        height: 65px !important;
+                        min-height: 65px !important;
+                        padding: 2px !important;
+                        background: transparent !important;
+                        box-shadow: none !important;
+                        border: none !important;
+                      }
+                      ha-tile-icon {
+                        display: none !important;
+                      }
+                    ha-tile-info$: |
+                      .primary, .secondary {
+                        font-size: 14px !important;
+                      }
       - type: grid
         cards:
           - type: custom:easy-floorplan-card

@@ -6,7 +6,9 @@ triggers:
   - trigger: state
     entity_id:
       - input_number.heizung_temperatur_minimum
-      - input_number.heizung_temperatur_abgesenkt
+      - input_number.heizung_temperatur_abgesenkt_stufe_1
+      - input_number.heizung_temperatur_abgesenkt_stufe_2
+      - input_number.heizung_temperatur_modus_abwesend
       - input_number.heizung_temperatur_standard
 actions:
   - action: automation.trigger

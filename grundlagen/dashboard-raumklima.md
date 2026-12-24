@@ -57,13 +57,16 @@ Die Anzeige beschreibt damit den für diese Konfiguration relevanten Fensterzust
 
 | Anzeige | Entität | Funktion |
 | :--- | :--- | :--- |
-| Heizung | `input_boolean.status_heizung` | Umschalten durch Antippen |
+| Heizung | `input_boolean.status_heizung` | Globale Heizungssteuerung; Umschalten durch Antippen |
+| Minimum | `input_number.heizung_temperatur_minimum` | Anzeige der minimalen Temperaturvorgabe |
+| Modus Abwesend | `input_number.heizung_temperatur_modus_abwesend` | Anzeige der Temperaturvorgabe bei manuellem Anwesenheitsmodus `Abwesend` |
+| Abgesenkt Stufe 2 | `input_number.heizung_temperatur_abgesenkt_stufe_2` | Anzeige der zweiten abgesenkten Temperatur |
+| Abgesenkt Stufe 1 | `input_number.heizung_temperatur_abgesenkt_stufe_1` | Anzeige der ersten abgesenkten Temperatur |
 | Standard | `input_number.heizung_temperatur_standard` | Anzeige der Standardtemperatur |
-| Abgesenkt | `input_number.heizung_temperatur_abgesenkt` | Anzeige der abgesenkten Temperatur |
 
 Bei aktivierter Heizungssteuerung wird die Heizungs-Kachel gelb (`#F4D03F`) mit schwarzer Schrift dargestellt. Bei deaktivierter Steuerung bleibt der Hintergrund transparent.
 
-Die Temperaturvorgaben dienen in dieser Ansicht der Übersicht. Die Tippaktion der entsprechenden Kacheln ist deaktiviert, sodass die Werte nicht versehentlich durch Antippen verändert werden. Die minimale Temperaturvorgabe wird in diesem Bereich nicht separat angezeigt.
+Die fünf Temperaturvorgaben werden separat angezeigt und dienen der Übersicht. Ihre Tippaktionen sind deaktiviert, sodass die Werte nicht versehentlich durch Antippen verändert werden können. Nur die Heizungs-Kachel kann zur globalen Aktivierung beziehungsweise Deaktivierung angetippt werden.
 
 ## Midea Portasplit
 

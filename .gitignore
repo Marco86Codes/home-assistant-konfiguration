@@ -1,5 +1,16 @@
 # Private lokale Konfiguration
 config.ps1
+secrets.yaml
+**/secrets.yaml
+.env
+.env.*
+
+# Home-Assistant-interne und lokale Daten
+.storage/
+**/.storage/
+*.db
+*.db-shm
+*.db-wal
 
 # Lokale Quelldateien und Sicherungskopien der Ablaufdiagramme
 *.drawio

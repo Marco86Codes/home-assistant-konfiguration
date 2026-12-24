@@ -8,6 +8,7 @@
 # - die Solltemperatur-Berechnung der Midea PortaSplit.
 #
 # Für die Anwesenheitslogik wird eine Beispielperson verwendet.
+# Die Raumsteuerungssensoren liefern "off" oder die Entity-ID eines Temperaturhelfers.
 
 input_boolean:
   # ------------------------------------------------------
@@ -26,10 +27,21 @@ input_boolean:
 
 input_number:
   # ------------------------------------------------------
-  # HEIZUNG - TEMPERATUR ABGESENKT
+  # HEIZUNG - TEMPERATUR ABGESENKT STUFE 1
   # ------------------------------------------------------
-  heizung_temperatur_abgesenkt:
-    name: Heizung Temperatur abgesenkt
+  heizung_temperatur_abgesenkt_stufe_1:
+    name: Heizung Temperatur abgesenkt Stufe 1
+    min: 0
+    max: 30
+    step: 1
+    unit_of_measurement: "°C"
+    icon: mdi:temperature-celsius
+
+  # ------------------------------------------------------
+  # HEIZUNG - TEMPERATUR ABGESENKT STUFE 2
+  # ------------------------------------------------------
+  heizung_temperatur_abgesenkt_stufe_2:
+    name: Heizung Temperatur abgesenkt Stufe 2
     min: 0
     max: 30
     step: 1
@@ -54,6 +66,17 @@ input_number:
     name: Heizung Temperatur Standard
     min: 0
     max: 30
+    step: 1
+    unit_of_measurement: "°C"
+    icon: mdi:temperature-celsius
+
+  # ------------------------------------------------------
+  # HEIZUNG - TEMPERATUR MODUS ABWESEND
+  # ------------------------------------------------------
+  heizung_temperatur_modus_abwesend:
+    name: Heizung Temperatur Modus Abwesend
+    min: 0
+    max: 20
     step: 1
     unit_of_measurement: "°C"
     icon: mdi:temperature-celsius
@@ -130,58 +153,60 @@ template:
 
           {% set nacht_ende_aktiv =
             nacht_ende_wochenende
-            if now().weekday() in wochenendtage
+            if now().weekday() in wochenendtage or not anwesend_morgen
             else nacht_ende
           %}
 
+          {# ----------------------------------------------- #}
+          {# STEUERUNG                                       #}
+          {# ----------------------------------------------- #}
           {% if deaktiviert %}
-            0
+            off
 
           {% elif fenster_offen %}
-            1
+            input_number.heizung_temperatur_minimum
 
           {% elif midea_heizt %}
-            5
+            input_number.heizung_temperatur_minimum
+
+          {% elif modus == 'Abwesend' %}
+            input_number.heizung_temperatur_modus_abwesend
 
           {% elif now().hour >= nacht_start
-                  or now().hour < nacht_ende_aktiv %}
-            2
+                or now().hour < nacht_ende_aktiv %}
+            input_number.heizung_temperatur_abgesenkt_stufe_2
 
           {% elif modus == 'Automatik' %}
             {% if (
                 now().weekday() in arbeitstage
-                and (
-                  (
-                    now().hour < absenkung_start
-                    and not anwesend_morgen
-                  )
-                  or (
-                    absenkung_start <= now().hour < absenkung_ende
-                    and not anwesend_home
-                  )
-                )
+                and absenkung_start <= now().hour < absenkung_ende
+                and not anwesend_home
               ) or (
                 (now().weekday() not in arbeitstage
-                 or now().hour >= absenkung_ende)
+                or now().hour >= absenkung_ende)
                 and not anwesend_home_erweitert
               ) %}
-              3
+              input_number.heizung_temperatur_abgesenkt_stufe_2
+            {% elif (
+                now().weekday() not in arbeitstage
+                or now().hour >= absenkung_ende
+              ) and not anwesend_home %}
+              input_number.heizung_temperatur_abgesenkt_stufe_1
             {% else %}
-              4
+              input_number.heizung_temperatur_standard
             {% endif %}
 
           {% elif modus == 'Anwesend' %}
             {% if not anwesend_home_erweitert %}
-              3
+              input_number.heizung_temperatur_abgesenkt_stufe_2
+            {% elif not anwesend_home %}
+              input_number.heizung_temperatur_abgesenkt_stufe_1
             {% else %}
-              4
+              input_number.heizung_temperatur_standard
             {% endif %}
 
-          {% elif modus == 'Abwesend' %}
-            3
-
           {% else %}
-            4
+            input_number.heizung_temperatur_standard
           {% endif %}
 
       # ------------------------------------------------------
@@ -209,11 +234,12 @@ template:
             is_state('input_boolean.anwesend_beispiel_erweitert', 'on')
           %}
 
+          {# In dieser Beispielvariante wird kein Morgen-Merker verwendet. #}
+          {% set anwesend_morgen = false %}
+
           {% set deaktiviert =
             is_state('input_boolean.status_heizung', 'off')
           %}
-
-          {% set anwesend_morgen = false %}
 
           {% set fenster_offen =
             (
@@ -235,58 +261,60 @@ template:
 
           {% set nacht_ende_aktiv =
             nacht_ende_wochenende
-            if now().weekday() in wochenendtage
+            if now().weekday() in wochenendtage or not anwesend_morgen
             else nacht_ende
           %}
 
+          {# ----------------------------------------------- #}
+          {# STEUERUNG                                       #}
+          {# ----------------------------------------------- #}
           {% if deaktiviert %}
-            0
+            off
 
           {% elif fenster_offen %}
-            1
+            input_number.heizung_temperatur_minimum
 
           {% elif midea_heizt %}
-            5
+            input_number.heizung_temperatur_minimum
+
+          {% elif modus == 'Abwesend' %}
+            input_number.heizung_temperatur_modus_abwesend
 
           {% elif now().hour >= nacht_start
-                  or now().hour < nacht_ende_aktiv %}
-            2
+                or now().hour < nacht_ende_aktiv %}
+            input_number.heizung_temperatur_abgesenkt_stufe_2
 
           {% elif modus == 'Automatik' %}
             {% if (
                 now().weekday() in arbeitstage
-                and (
-                  (
-                    now().hour < absenkung_start
-                    and not anwesend_morgen
-                  )
-                  or (
-                    absenkung_start <= now().hour < absenkung_ende
-                    and not anwesend_home
-                  )
-                )
+                and absenkung_start <= now().hour < absenkung_ende
+                and not anwesend_home
               ) or (
                 (now().weekday() not in arbeitstage
-                 or now().hour >= absenkung_ende)
+                or now().hour >= absenkung_ende)
                 and not anwesend_home_erweitert
               ) %}
-              3
+              input_number.heizung_temperatur_abgesenkt_stufe_2
+            {% elif (
+                now().weekday() not in arbeitstage
+                or now().hour >= absenkung_ende
+              ) and not anwesend_home %}
+              input_number.heizung_temperatur_abgesenkt_stufe_1
             {% else %}
-              4
+              input_number.heizung_temperatur_standard
             {% endif %}
 
           {% elif modus == 'Anwesend' %}
             {% if not anwesend_home_erweitert %}
-              3
+              input_number.heizung_temperatur_abgesenkt_stufe_2
+            {% elif not anwesend_home %}
+              input_number.heizung_temperatur_abgesenkt_stufe_1
             {% else %}
-              4
+              input_number.heizung_temperatur_standard
             {% endif %}
 
-          {% elif modus == 'Abwesend' %}
-            3
-
           {% else %}
-            4
+            input_number.heizung_temperatur_standard
           {% endif %}
 
       # ------------------------------------------------------
@@ -337,58 +365,60 @@ template:
 
           {% set nacht_ende_aktiv =
             nacht_ende_wochenende
-            if now().weekday() in wochenendtage
+            if now().weekday() in wochenendtage or not anwesend_morgen
             else nacht_ende
           %}
 
+          {# ----------------------------------------------- #}
+          {# STEUERUNG                                       #}
+          {# ----------------------------------------------- #}
           {% if deaktiviert %}
-            0
+            off
 
           {% elif fenster_offen %}
-            1
+            input_number.heizung_temperatur_minimum
 
           {% elif midea_heizt %}
-            5
+            input_number.heizung_temperatur_minimum
+
+          {% elif modus == 'Abwesend' %}
+            input_number.heizung_temperatur_modus_abwesend
 
           {% elif now().hour >= nacht_start
-                  or now().hour < nacht_ende_aktiv %}
-            2
+                or now().hour < nacht_ende_aktiv %}
+            input_number.heizung_temperatur_abgesenkt_stufe_2
 
           {% elif modus == 'Automatik' %}
             {% if (
                 now().weekday() in arbeitstage
-                and (
-                  (
-                    now().hour < absenkung_start
-                    and not anwesend_morgen
-                  )
-                  or (
-                    absenkung_start <= now().hour < absenkung_ende
-                    and not anwesend_home
-                  )
-                )
+                and absenkung_start <= now().hour < absenkung_ende
+                and not anwesend_home
               ) or (
                 (now().weekday() not in arbeitstage
-                 or now().hour >= absenkung_ende)
+                or now().hour >= absenkung_ende)
                 and not anwesend_home_erweitert
               ) %}
-              3
+              input_number.heizung_temperatur_abgesenkt_stufe_2
+            {% elif (
+                now().weekday() not in arbeitstage
+                or now().hour >= absenkung_ende
+              ) and not anwesend_home %}
+              input_number.heizung_temperatur_abgesenkt_stufe_1
             {% else %}
-              4
+              input_number.heizung_temperatur_standard
             {% endif %}
 
           {% elif modus == 'Anwesend' %}
             {% if not anwesend_home_erweitert %}
-              3
+              input_number.heizung_temperatur_abgesenkt_stufe_2
+            {% elif not anwesend_home %}
+              input_number.heizung_temperatur_abgesenkt_stufe_1
             {% else %}
-              4
+              input_number.heizung_temperatur_standard
             {% endif %}
 
-          {% elif modus == 'Abwesend' %}
-            3
-
           {% else %}
-            4
+            input_number.heizung_temperatur_standard
           {% endif %}
 
       # ------------------------------------------------------
@@ -401,8 +431,8 @@ template:
         state: >
           {% set soc = states('sensor.zendure_gesamt_soc_durchschnitt') | float(0) %}
 
-          {% set standard = states('input_number.heizung_temperatur_standard') | float(21) %}
-          {% set abgesenkt = states('input_number.heizung_temperatur_abgesenkt') | float(19) %}
+          {% set standard = states('input_number.heizung_temperatur_standard') | float(22) %}
+          {% set abgesenkt = states('input_number.heizung_temperatur_abgesenkt_stufe_2') | float(20) %}
 
           {% set nacht_start = 22 %}
           {% set nacht_ende = 5 %}

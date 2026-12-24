@@ -51,8 +51,10 @@ Die globalen Heizungs- und Midea-Helfer sowie die raumbezogenen Steuerungssensor
 | --- | --- |
 | `input_boolean.status_heizung` | Globale Heizungsfreigabe |
 | `input_boolean.status_midea_portasplit` | Betriebsfreigabe der Portasplit |
-| `input_number.heizung_temperatur_minimum` | Minimale Solltemperatur (0–15 °C) |
-| `input_number.heizung_temperatur_abgesenkt` | Abgesenkte Solltemperatur (0–30 °C) |
+| `input_number.heizung_temperatur_minimum` | Minimale Solltemperatur (0–15 °C), beispielsweise bei geöffnetem Fenster oder aktiver Midea-Unterstützung |
+| `input_number.heizung_temperatur_abgesenkt_stufe_1` | Erste Absenkungsstufe (0–30 °C), insbesondere bei Anwesenheit nur innerhalb der erweiterten Zone nach dem Tagesfenster |
+| `input_number.heizung_temperatur_abgesenkt_stufe_2` | Zweite Absenkungsstufe (0–30 °C), unter anderem für Nacht und stärkere Abwesenheitsabsenkung |
+| `input_number.heizung_temperatur_modus_abwesend` | Individuelle Solltemperatur bei manuellem Anwesenheitsmodus `Abwesend` (0–20 °C) |
 | `input_number.heizung_temperatur_standard` | Standard-Solltemperatur (0–30 °C) |
 | `input_select.option_midea_portasplit` | Kühlen, Heizen, Aus oder Demontiert |
 | `input_select.raumklima_anwesenheit_beispiel` | Beispiel für den individuellen Anwesenheitsmodus: Automatik, Anwesend oder Abwesend |
@@ -73,7 +75,7 @@ Die drei Raumsteuerungssensoren zeigen unterschiedliche Konfigurationsvarianten:
 - Heizung Raum Beispiel mit Midea: Steuerung mit Midea PortaSplit und mehreren Fensterkontakten.
 - Heizung Raum Beispiel mit Mittagspausen-Anwesenheit: Steuerung ohne Midea PortaSplit, bei der der Mittagspausen-Merker im eigenen Raum als zusätzliche Anwesenheit berücksichtigt wird.
 
-Die Raumsteuerungssensoren liefern einen numerischen Steuerungszustand. Der Midea-Sensor liefert dagegen direkt einen Temperaturwert in °C.
+Die Raumsteuerungssensoren liefern entweder `off` oder direkt die Entity-ID des zu verwendenden Temperaturhelfers. Die Heizungsautomation liest den Zahlenwert anschließend aus diesem Helfer. Der Midea-Sensor liefert dagegen weiterhin direkt einen numerischen Temperaturwert in °C.
 
 Die Beispiele stellen keine vollständige Kopie sämtlicher produktiver Raumkonfigurationen dar.
 
@@ -106,28 +108,33 @@ Das Template prüft die Uhrzeit über Mitternacht hinweg. Die Nachtabsenkung hat
 
 ### Morgendliche Anwesenheitsauswertung
 
-An Tagen, die in `arbeitstage` enthalten sind, wird zwischen dem Ende der Nachtabsenkung und `absenkung_start` eine gesonderte Anwesenheitsauswertung verwendet.
+Der Morgen-Anwesenheitsmerker beeinflusst das effektive Ende der Nachtabsenkung. Er wird nicht mehr als separates Temperaturkriterium zwischen Nachtende und `absenkung_start` ausgewertet.
 
-Hierfür wird der Morgen-Anwesenheitsmerker ausgewertet, der zunächst von Anwesenheit ausgeht und erst bei einer eindeutigen Abwesenheitsmeldung entsprechend aktualisiert wird.
+Die Raumsteuerung berechnet `nacht_ende_aktiv` anhand folgender Bedingung:
 
-Die Aktualisierung erfolgt durch eine separate Automation. Zwischen 04:00 und 08:00 Uhr werden Änderungen des jeweiligen Anwesenheits-Prüfsensors nur berücksichtigt, wenn der individuelle Anwesenheitsmodus der jeweiligen Person für die Raumklimasteuerung nicht auf `Abwesend` steht. Ist der Modus `Abwesend`, bleibt der Morgen-Anwesenheitsmerker unverändert.
+```jinja2
+{% set nacht_ende_aktiv =
+  nacht_ende_wochenende
+  if now().weekday() in wochenendtage or not anwesend_morgen
+  else nacht_ende
+%}
+```
 
-Das Einschalten der Morgen-Anwesenheitsmerker um 22:00 Uhr und bei einem Home-Assistant-Neustart zwischen 22:00 und 04:00 Uhr erfolgt unabhängig vom Anwesenheitsmodus.
+An den unter `wochenendtage` festgelegten Tagen gilt immer `nacht_ende_wochenende`. An den übrigen Tagen gilt das reguläre `nacht_ende` nur dann, wenn mindestens ein berücksichtigter Morgen-Anwesenheitsmerker aktiv ist. Ist kein Morgen-Merker aktiv, wird die Nachtabsenkung bis zum abweichenden Ende verlängert.
 
-Im Steuerungstemplate wird der Status über die Variable `anwesend_morgen` ausgewertet:
+Die Morgen-Anwesenheitsmerker werden durch eine separate Automation verwaltet:
 
-Ein Wechsel des Anwesenheitsmodus von `Abwesend` auf `Automatik` oder `Anwesend` löst selbst keine erneute Aktualisierung aus. Der Morgen-Anwesenheitsmerker wird erst bei der nächsten Zustandsänderung des zugehörigen Anwesenheits-Prüfsensors innerhalb des Zeitfensters aktualisiert.
+- Um 22:00 Uhr wird jeder Merker eingeschaltet, wenn der individuelle Raumklima-Anwesenheitsmodus der Person `Automatik` ist. Bei `Anwesend` oder `Abwesend` wird er ausgeschaltet.
+- Bei einem Home-Assistant-Neustart zwischen 22:00 und 04:00 Uhr erfolgt dieselbe modusabhängige Zuordnung.
+- Zwischen 04:00 und 08:00 Uhr führen Änderungen des Anwesenheits-Prüfsensors zur Aktualisierung: `home` schaltet den Merker bei Modus `Automatik` ein; jeder andere Sensorzustand, beispielsweise `not_home`, `Home_Erweitert`, `unknown` oder `unavailable`, schaltet ihn aus.
+- Änderungen des individuellen Anwesenheitsmodus werden ebenfalls berücksichtigt. Zwischen 22:00 und 04:00 Uhr wird der Merker allein anhand des Modus gesetzt. Zwischen 04:00 und 08:00 Uhr wird er nur eingeschaltet, wenn der Modus `Automatik` und der aktuelle Prüf-Sensorzustand `home` ist; andernfalls wird er ausgeschaltet.
+- Um 08:00 Uhr werden alle Morgen-Anwesenheitsmerker ausgeschaltet.
 
-| Zustand | Bedeutung für die morgendliche Heizungssteuerung |
-| --- | --- |
-| `true` | Die morgendliche Anwesenheit wird berücksichtigt. Der Raum kann im Automatik-Modus auf Standardtemperatur heizen. |
-| `false` | Die morgendliche Anwesenheit wird nicht berücksichtigt. Der Raum wird im Automatik-Modus auf abgesenkte Temperatur geregelt. |
+Beim Statuswechsel des Prüf-Sensors auf `home` wird der Merker nur dann eingeschaltet, wenn der Anwesenheitsmodus `Automatik` ist. Befindet sich die Person bereits in einem anderen Modus, nimmt dieser Statuszweig keine Änderung vor; der Moduswechsel selbst schaltet den Merker aus.
 
-Die Prüfung gilt ausschließlich im Automatik-Modus und endet mit Erreichen des jeweiligen `absenkung_start`. Danach wird die normale Anwesenheit innerhalb der Home-Zone ausgewertet.
+Beim Erreichen von 04:00 Uhr erfolgt keine zusätzliche automatische Prüfung bereits bestehender Sensorzustände. Eine Prüfung erfolgt bei einem späteren Status- oder Moduswechsel oder bei einem Home-Assistant-Neustart innerhalb des Zeitfensters.
 
-Für Räume, die morgens nicht beheizt werden müssen, wird `anwesend_morgen` im jeweiligen Steuerungstemplate fest auf `false` gesetzt. Die morgendliche Absenkung erfolgt dort somit unabhängig von der tatsächlichen Anwesenheit der Personen.
-
-In den GitHub-Beispielen wird der Morgen-Anwesenheitsmerker über `input_boolean.anwesend_beispiel_morgens` abgebildet. Das Midea-Beispiel setzt `anwesend_morgen` bewusst fest auf `false`, während die beiden anderen Beispiele den Helfer auswerten.
+Für Räume, die keinen eigenen Morgen-Anwesenheitsmerker verwenden, wird `anwesend_morgen` im Steuerungstemplate fest auf `false` gesetzt. Dadurch wird `nacht_ende_aktiv` an normalen Wochentagen ebenfalls auf `nacht_ende_wochenende` verlängert. Dies ist in der Midea-Beispielvariante dargestellt.
 
 ### Mittagspausen-Anwesenheitsauswertung
 
@@ -146,18 +153,17 @@ Während der üblichen Abwesenheitszeiten soll nur geheizt werden, wenn der betr
 
 | Einstellung | Bedeutung |
 | --- | --- |
-| `absenkung_start` | Beginn der Tagesabsenkung und Ende der morgendlichen Anwesenheitsauswertung in ganzen Stunden. Ab diesem Zeitpunkt entscheidet die normale Anwesenheit innerhalb der Home-Zone über Standard- oder abgesenkte Temperatur. |
+| `absenkung_start` | Beginn des Tageszeitfensters in ganzen Stunden. An Arbeitstagen entscheidet innerhalb dieses Fensters die normale Anwesenheit innerhalb der Home-Zone über Standard- oder abgesenkte Temperatur. Das Ende der Nachtabsenkung wird separat über `nacht_ende` beziehungsweise `nacht_ende_wochenende` und den Morgen-Anwesenheitsmerker bestimmt. |
 | `absenkung_ende` | Ende des Zeitfensters (exklusive). Danach wird die erweiterte Anwesenheit für die Temperaturentscheidung berücksichtigt. |
-| `anwesend_morgen` | Logische Auswertung des Morgen-Anwesenheitsmerkers. Wird an Arbeitstagen vor `absenkung_start` für die morgendliche Heizungssteuerung verwendet. |
+| `anwesend_morgen` | Logische Auswertung der Morgen-Anwesenheitsmerker. Bestimmt an Nicht-Wochenendtagen, ob das reguläre oder das verlängerte Ende der Nachtabsenkung gilt. |
 | `anwesend_home` | Logische Auswertung der normalen Anwesenheit innerhalb der Home-Zone. |
 | `anwesend_home_erweitert` | Logische Auswertung der Anwesenheit innerhalb der Home-Zone oder der erweiterten Zone. |
 
 Im Automatik-Modus richtet sich die Anwesenheitsauswertung nach den definierten `arbeitstage` und dem jeweiligen Zeitfenster:
 
-- An Tagen innerhalb von `arbeitstage` wird nach Ende der Nachtabsenkung bis `absenkung_start` der Morgen-Anwesenheitsmerker ausgewertet.
-- Zwischen `absenkung_start` und `absenkung_ende` entscheidet die normale Anwesenheit innerhalb der Home-Zone über die Temperaturvorgabe.
-- Ab `absenkung_ende` wird die erweiterte Anwesenheit berücksichtigt.
-- An allen Tagen außerhalb von `arbeitstage` wird nach Ende der Nachtabsenkung ausschließlich die erweiterte Anwesenheit ausgewertet.
+- An Tagen mit aktivem Morgen-Anwesenheitsmerker endet die Nachtabsenkung regulär zu `nacht_ende`; ist kein Morgen-Merker aktiv, endet sie erst zu `nacht_ende_wochenende`.
+- Zwischen `absenkung_start` und `absenkung_ende` entscheidet im Automatik-Modus an Arbeitstagen die normale Anwesenheit innerhalb der Home-Zone: fehlt sie, wird Stufe 2 verwendet.
+- Ab `absenkung_ende` sowie an Tagen außerhalb von `arbeitstage` wird zuerst die erweiterte Anwesenheit berücksichtigt. Fehlt auch diese, gilt Stufe 2; ist nur die normale Home-Zone nicht belegt, gilt Stufe 1.
 
 Die Anwesenheit im Haus ist nicht automatisch mit dem Wärmebedarf jedes Raumes gleichzusetzen. In gemeinsam genutzten Räumen können mehrere Personen berücksichtigt werden, in individuell genutzten Räumen nur die jeweiligen Nutzer.
 
@@ -189,21 +195,22 @@ Die Modusauswertung erfolgt nach folgender Priorität:
 
 Im Modus `Automatik` gelten die raumbezogenen Zeit- und Anwesenheitsbedingungen.
 
-Im Modus `Anwesend` wird unabhängig vom normalen Zeitplan die erweiterte Anwesenheit geprüft. Ist mindestens eine relevante Person innerhalb der erweiterten Zone anwesend, wird die Standardtemperatur verwendet. Andernfalls bleibt die abgesenkte Temperatur aktiv.
+Im Modus `Anwesend` wird unabhängig vom normalen Zeitplan zwischen drei Temperaturvorgaben unterschieden: Ist keine relevante Person innerhalb der erweiterten Zone anwesend, gilt Stufe 2. Ist die erweiterte Zone belegt, die normale Home-Zone jedoch nicht, gilt Stufe 1. Bei normaler Anwesenheit gilt die Standardtemperatur.
 
-Im Modus `Abwesend` wird die abgesenkte Temperatur verwendet.
+Im Modus `Abwesend` wird ausschließlich der separate Helfer `input_number.heizung_temperatur_modus_abwesend` verwendet. Dieser Modus hat in der Steuerungspriorität Vorrang vor der Nacht- und Anwesenheitslogik.
 
 #### Beispiel eines Arbeitstages
 
 Die folgende Übersicht verdeutlicht das Zusammenspiel anhand der Beispielzeitfenster (Nachtabsenkung 22–05 Uhr, Tagesabsenkung 07–15 Uhr).
 
-| Zeitraum | Raum mit morgendlicher Anwesenheitsprüfung | Raum ohne morgendlichen Wärmebedarf |
+| Zeitraum | Raum mit Morgen-Anwesenheitsmerker | Raum ohne Morgen-Anwesenheitsmerker |
 | --- | --- | --- |
-| 00:00–05:00 | Abgesenkt | Abgesenkt |
-| 05:00–07:00 | Standard bei aktivem Morgen-Anwesenheitsmerker, sonst abgesenkt | Abgesenkt |
-| 07:00–15:00 | Standard bei normaler Anwesenheit, sonst abgesenkt | Standard bei normaler Anwesenheit, sonst abgesenkt |
-| 15:00–22:00 | Standard bei erweiterter Anwesenheit, sonst abgesenkt | Standard bei erweiterter Anwesenheit, sonst abgesenkt |
-| 22:00–24:00 | Abgesenkt | Abgesenkt |
+| 00:00–05:00 | Stufe 2 | Stufe 2 |
+| 05:00–07:00 | Bei aktivem Morgen-Merker endet die Nachtabsenkung um 05:00 Uhr; bei inaktivem Merker erst um 08:00 Uhr | Stufe 2 bis 08:00 Uhr |
+| 07:00–08:00 | Bei aktivem Morgen-Merker gilt die Tageslogik; bei inaktivem Morgen-Merker weiterhin Stufe 2 | Stufe 2 |
+| 08:00–15:00 | Standard bei normaler Anwesenheit, sonst Stufe 2 | Standard bei normaler Anwesenheit, sonst Stufe 2 |
+| 15:00–22:00 | Standard bei normaler Home-Anwesenheit, Stufe 1 bei ausschließlich erweiterter Anwesenheit, sonst Stufe 2 | Standard bei normaler Home-Anwesenheit, Stufe 1 bei ausschließlich erweiterter Anwesenheit, sonst Stufe 2 |
+| 22:00–24:00 | Stufe 2 | Stufe 2 |
 
 Die Übersicht zeigt die berechneten Temperaturvorgaben im Automatik-Modus und ohne Schaltverzögerungen. Sie setzt eine aktivierte Heizung, geschlossene relevante Kontakte und keine Midea-Freigabe voraus.
 
@@ -233,24 +240,28 @@ In Räumen ohne Midea-Unterstützung ist die Variable fest auf `false` gesetzt. 
 
 ### Berechnung des Steuerungszustands
 
-Die Bedingungen werden in der folgenden Reihenfolge geprüft. Die erste zutreffende Bedingung bestimmt den Zustand.
+Der Steuerungssensor liefert keinen numerischen Statuscode mehr. Er gibt `off` oder die Entity-ID des Temperaturhelfers zurück, dessen Wert die Raumheizung verwenden soll. Die erste zutreffende Bedingung bestimmt die Auswahl.
 
-| Priorität | Zustand | Bedeutung | Solltemperatur / Modus | Verzögerung |
-| ---: | ---: | --- | --- | --- |
-| 1 | 0 | Globale Heizung deaktiviert | `off` | Keine |
-| 2 | 1 | Fenster oder Tür geöffnet | Minimum / `heat` | 2 Minuten |
-| 3 | 5 | Midea-Betriebsfreigabe im zugeordneten Raum | Minimum / `heat` | 2 Minuten |
-| 4 | 2 | Nachtabsenkung | Abgesenkt / `heat` | Keine |
-| 5 | 3 | Morgendliche oder tageszeitabhängige Anwesenheitsabsenkung | Abgesenkt / `heat` | 10 Minuten |
-| 6 | 4 | Standardbetrieb | Standard / `heat` | 2 Minuten |
+| Priorität | Bedingung | Rückgabewert des Sensors |
+| ---: | --- | --- |
+| 1 | Globale Heizung deaktiviert | `off` |
+| 2 | Fenster oder Tür geöffnet | `input_number.heizung_temperatur_minimum` |
+| 3 | Midea-Betriebsfreigabe im zugeordneten Raum | `input_number.heizung_temperatur_minimum` |
+| 4 | Manueller Anwesenheitsmodus `Abwesend` | `input_number.heizung_temperatur_modus_abwesend` |
+| 5 | Nachtabsenkung | `input_number.heizung_temperatur_abgesenkt_stufe_2` |
+| 6 | Automatik: Abwesenheit innerhalb der normalen Home-Zone im Tagesfenster oder fehlende erweiterte Anwesenheit nach dem Tagesfenster | Stufe 2 |
+| 7 | Automatik: Nach dem Tagesfenster nur erweiterte, aber keine normale Home-Anwesenheit | Stufe 1 |
+| 8 | Manueller Modus `Anwesend`: keine erweiterte Anwesenheit | Stufe 2 |
+| 9 | Manueller Modus `Anwesend`: nur erweiterte Zone belegt | Stufe 1 |
+| 10 | Alle übrigen Fälle | `input_number.heizung_temperatur_standard` |
 
-Die Reihenfolge stellt sicher, dass die globale Abschaltung und die Lüftung Vorrang haben. Anschließend wird die alternative Wärmeversorgung durch die Portasplit berücksichtigt. Erst danach entscheiden die zeit- und anwesenheitsabhängigen Bedingungen über den Wärmebedarf.
+Die Reihenfolge stellt sicher, dass die globale Abschaltung und die Lüftung Vorrang haben. Anschließend wird die alternative Wärmeversorgung durch die Portasplit berücksichtigt. Der manuelle Modus `Abwesend` hat danach Vorrang vor Nacht- und Anwesenheitsbedingungen.
 
 ### Umsetzung am Heizkörperthermostat
 
-Die Heizungsautomation reagiert auf Änderungen des Steuerungssensors sowie auf einen Home-Assistant-Neustart. Nach einer vorgesehenen Verzögerung wird der Zustand erneut geprüft, bevor die Betriebsart und Solltemperatur gesetzt werden. Durch `mode: restart` wird bei einer erneuten Auslösung ein noch laufender Ablauf abgebrochen. Die Verzögerungen verhindern, dass kurze Kontakt- oder Anwesenheitsänderungen unmittelbar zu einer neuen Temperaturvorgabe führen; die globale Abschaltung und Nachtabsenkung werden dagegen ohne Wartezeit umgesetzt.
+Die Heizungsautomation reagiert auf Änderungen des Steuerungssensors sowie auf einen Home-Assistant-Neustart. Sie arbeitet anschließend in einer wiederholten Prüfschleife: Bei `off` wird das Thermostat nur dann ausgeschaltet, wenn es nicht bereits ausgeschaltet ist. Liefert der Sensor eine der fünf erlaubten Temperatur-Entity-IDs, wartet die Automation zwei Minuten und prüft erneut, ob der Sensor weiterhin eine gültige Entity-ID liefert.
 
-Bei nicht numerisch lesbaren Temperaturvorgaben verwendet die Heizungsautomation Rückfallwerte von 5 °C (Minimum), 19 °C (abgesenkt) und 21 °C (Standard). Ein nicht zuordenbarer Steuerungszustand löst keine der sechs Aktionsfolgen aus.
+Anschließend wird `heat` nur gesetzt, wenn das Thermostat noch nicht im Heizbetrieb ist. Die Solltemperatur wird nur übertragen, wenn sie sich um mehr als 0,1 °C vom aktuellen Sollwert unterscheidet. Nach jedem Durchlauf wartet die Automation eine Stunde und prüft den Steuerungssensor erneut. Änderungen oder ein Home-Assistant-Neustart starten die Automation wegen `mode: restart` neu und unterbrechen einen laufenden Durchlauf. Ein nicht erlaubter Sensorwert führt zu keiner Temperaturübertragung.
 
 ### Geräteeinstellungen der Heizkörperthermostate
 
@@ -294,9 +305,9 @@ Die Begrenzung des Ventilschließgrads soll diesem Verhalten entgegenwirken und 
 
 ### Globale Heizungsfreigabe und Temperaturvorgaben
 
-Beim Einschalten der globalen Heizungsfreigabe werden die Automationen mit dem Label `heizung` aktiviert und nach einer Minute ausgelöst. Beim Ausschalten werden sie nach einer Minute deaktiviert und laufende Aktionen gestoppt. Die Wartezeit ermöglicht den Heizungsautomationen zunächst die Umsetzung des Zustands 0.
+Beim Einschalten der globalen Heizungsfreigabe werden die Automationen mit dem Label `heizung` aktiviert und nach einer Minute ausgelöst. Beim Ausschalten werden sie nach einer Minute deaktiviert und laufende Aktionen gestoppt. Die Wartezeit ermöglicht den Heizungsautomationen zunächst die Umsetzung des Zustands `off`.
 
-Änderungen der zentralen Temperaturvorgaben lösen die zugeordneten Raumheizungsautomationen erneut aus. Die Automation enthält zusätzlich eine Midea-Temperaturaktualisierung unter der vorhandenen Gerätebedingung `switch.is_off`.
+Änderungen an einem der fünf zentralen Temperaturhelfer – Minimum, Absenkungsstufe 1, Absenkungsstufe 2, Modus Abwesend oder Standard – lösen die zugeordneten Raumheizungsautomationen erneut aus. Die Automation enthält zusätzlich eine Midea-Temperaturaktualisierung unter der vorhandenen Gerätebedingung `switch.is_off`. Der Midea-Solltemperatursensor verwendet für seine Nachtabsenkung ausschließlich `input_number.heizung_temperatur_abgesenkt_stufe_2`.
 
 ## Midea Portasplit im Heizbetrieb
 
@@ -329,7 +340,7 @@ Bei hohem Ladezustand wird die verfügbare Energie genutzt, um tagsüber eine h�
 | Über 60 bis einschließlich 70 % | +1 °C |
 | Bis einschließlich 60 % | 0 °C |
 
-Die Solltemperatur ist auf maximal 25 °C begrenzt. Während der Nachtabsenkung wird stattdessen die abgesenkte Temperatur ohne SoC-Bonus verwendet, ebenfalls begrenzt auf 25 °C. Bei ungültigem SoC verwendet die Berechnung 0 %, bei ungültigen Temperaturvorgaben 21 °C (Standard) beziehungsweise 19 °C (abgesenkt).
+Die Solltemperatur ist auf maximal 25 °C begrenzt. Während der Nachtabsenkung wird stattdessen die abgesenkte Temperatur ohne SoC-Bonus verwendet, ebenfalls begrenzt auf 25 °C. Bei ungültigem SoC verwendet die Berechnung 0 %, bei ungültigen Temperaturvorgaben 22 °C (Standard) beziehungsweise 20 °C (Absenkungsstufe 2).
 
 Die Midea-Heizautomation überträgt die berechnete Solltemperatur bei Änderung des Sensors oder Einschalten der Midea-Freigabe, sofern die Betriebsoption `Heizen`, die Freigabe aktiv und der Sollwert numerisch gültig ist.
 
@@ -353,7 +364,7 @@ Die Labels müssen in Home Assistant angelegt und den entsprechenden Automatione
 
 ## Dashboard-Anzeige
 
-Das separate Package `raumklima_dashboard.yaml` bereitet den gemeldeten Heizungszustand (`off`, `heat`, `idle`, `unknown`) und den besonderen Fensterkontakt der Portasplit für die Darstellung auf. Diese Anzeigesensoren steuern keine Geräte. Sie sind von den numerischen Steuerungssensoren zu unterscheiden.
+Das separate Package `raumklima_dashboard.yaml` bereitet den gemeldeten Heizungszustand (`off`, `heat`, `idle`, `unknown`) und den besonderen Fensterkontakt der Portasplit für die Darstellung auf. Diese Anzeigesensoren steuern keine Geräte. Sie sind von den Steuerungssensoren zu unterscheiden, die `off` oder eine Temperatur-Entity-ID zurückgeben.
 
 ## Verhalten bei Neustart und Nichtverfügbarkeit
 

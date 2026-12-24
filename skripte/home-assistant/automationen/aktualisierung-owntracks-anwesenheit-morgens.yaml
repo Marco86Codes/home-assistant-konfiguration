@@ -1,10 +1,9 @@
 # Anonymisiertes Beispiel – Entitäten an die eigene Installation anpassen.
 alias: Aktualisierung OwnTracks Anwesenheit Morgens
 description: >-
-  Setzt die Morgen-Anwesenheitsmerker um 22 Uhr und beim
-  nächtlichen HA-Neustart zurück. Aktualisiert die Merker bei An- und
-  Abwesenheitswechsel zwischen 04 und 08 Uhr, sofern die jeweilige
-  Raumklima-Anwesenheit nicht Abwesend ist.
+  Steuert die Morgen-Anwesenheitsmerker abhängig vom individuellen
+  Raumklima-Modus und vom OwnTracks-Prüf-Sensor. Um 08:00 Uhr werden
+  alle Morgen-Anwesenheitsmerker ausgeschaltet.
 triggers:
   - trigger: state
     entity_id:
@@ -14,27 +13,63 @@ triggers:
       - sensor.person4_anwesenheit_prufung
       - sensor.person5_anwesenheit_prufung
     id: status
+  - trigger: state
+    entity_id:
+      - input_select.raumklima_anwesenheit_person1
+      - input_select.raumklima_anwesenheit_person2
+      - input_select.raumklima_anwesenheit_person3
+      - input_select.raumklima_anwesenheit_person4
+      - input_select.raumklima_anwesenheit_person5
+    id: modus
   - trigger: time
     at: '22:00:00'
-    id: reset
+    id: aktivierung
+  - trigger: time
+    at: '08:00:00'
+    id: abschaltung
   - trigger: homeassistant
     event: start
     id: start
 conditions: []
 actions:
+  - variables:
+      personen:
+        - sensor: sensor.person1_anwesenheit_prufung
+          modus: input_select.raumklima_anwesenheit_person1
+          merker: input_boolean.anwesend_person1_morgens
+        - sensor: sensor.person2_anwesenheit_prufung
+          modus: input_select.raumklima_anwesenheit_person2
+          merker: input_boolean.anwesend_person2_morgens
+        - sensor: sensor.person3_anwesenheit_prufung
+          modus: input_select.raumklima_anwesenheit_person3
+          merker: input_boolean.anwesend_person3_morgens
+        - sensor: sensor.person4_anwesenheit_prufung
+          modus: input_select.raumklima_anwesenheit_person4
+          merker: input_boolean.anwesend_person4_morgens
+        - sensor: sensor.person5_anwesenheit_prufung
+          modus: input_select.raumklima_anwesenheit_person5
+          merker: input_boolean.anwesend_person5_morgens
   - choose:
       - conditions:
           - condition: trigger
-            id: reset
+            id: aktivierung
         sequence:
-          - action: input_boolean.turn_on
-            target:
-              entity_id:
-                - input_boolean.anwesend_person1_morgens
-                - input_boolean.anwesend_person2_morgens
-                - input_boolean.anwesend_person3_morgens
-                - input_boolean.anwesend_person4_morgens
-                - input_boolean.anwesend_person5_morgens
+          - repeat:
+              for_each: '{{ personen }}'
+              sequence:
+                - choose:
+                    - conditions:
+                        - condition: template
+                          value_template: "{{ is_state(repeat.item.modus, 'Automatik') }}"
+                      sequence:
+                        - action: input_boolean.turn_on
+                          target:
+                            entity_id: '{{ repeat.item.merker }}'
+                  default:
+                    - action: input_boolean.turn_off
+                      target:
+                        entity_id: '{{ repeat.item.merker }}'
+
       - conditions:
           - condition: trigger
             id: start
@@ -42,7 +77,50 @@ actions:
             after: '22:00:00'
             before: '04:00:00'
         sequence:
-          - action: input_boolean.turn_on
+          - repeat:
+              for_each: '{{ personen }}'
+              sequence:
+                - choose:
+                    - conditions:
+                        - condition: template
+                          value_template: "{{ is_state(repeat.item.modus, 'Automatik') }}"
+                      sequence:
+                        - action: input_boolean.turn_on
+                          target:
+                            entity_id: '{{ repeat.item.merker }}'
+                  default:
+                    - action: input_boolean.turn_off
+                      target:
+                        entity_id: '{{ repeat.item.merker }}'
+
+      - conditions:
+          - condition: trigger
+            id: start
+          - condition: time
+            after: '04:00:00'
+            before: '08:00:00'
+        sequence:
+          - repeat:
+              for_each: '{{ personen }}'
+              sequence:
+                - choose:
+                    - conditions:
+                        - condition: template
+                          value_template: "{{ is_state(repeat.item.modus, 'Automatik') and is_state(repeat.item.sensor, 'home') }}"
+                      sequence:
+                        - action: input_boolean.turn_on
+                          target:
+                            entity_id: '{{ repeat.item.merker }}'
+                  default:
+                    - action: input_boolean.turn_off
+                      target:
+                        entity_id: '{{ repeat.item.merker }}'
+
+      - conditions:
+          - condition: trigger
+            id: abschaltung
+        sequence:
+          - action: input_boolean.turn_off
             target:
               entity_id:
                 - input_boolean.anwesend_person1_morgens
@@ -50,6 +128,64 @@ actions:
                 - input_boolean.anwesend_person3_morgens
                 - input_boolean.anwesend_person4_morgens
                 - input_boolean.anwesend_person5_morgens
+
+      - conditions:
+          - condition: trigger
+            id: modus
+        sequence:
+          - variables:
+              sensor_zu_modus:
+                input_select.raumklima_anwesenheit_person1: sensor.person1_anwesenheit_prufung
+                input_select.raumklima_anwesenheit_person2: sensor.person2_anwesenheit_prufung
+                input_select.raumklima_anwesenheit_person3: sensor.person3_anwesenheit_prufung
+                input_select.raumklima_anwesenheit_person4: sensor.person4_anwesenheit_prufung
+                input_select.raumklima_anwesenheit_person5: sensor.person5_anwesenheit_prufung
+              merker_zu_modus:
+                input_select.raumklima_anwesenheit_person1: input_boolean.anwesend_person1_morgens
+                input_select.raumklima_anwesenheit_person2: input_boolean.anwesend_person2_morgens
+                input_select.raumklima_anwesenheit_person3: input_boolean.anwesend_person3_morgens
+                input_select.raumklima_anwesenheit_person4: input_boolean.anwesend_person4_morgens
+                input_select.raumklima_anwesenheit_person5: input_boolean.anwesend_person5_morgens
+              sensor: '{{ sensor_zu_modus[trigger.entity_id] }}'
+              merker: '{{ merker_zu_modus[trigger.entity_id] }}'
+          - choose:
+              - conditions:
+                  - condition: time
+                    after: '22:00:00'
+                    before: '04:00:00'
+                  - condition: template
+                    value_template: "{{ trigger.to_state.state == 'Automatik' }}"
+                sequence:
+                  - action: input_boolean.turn_on
+                    target:
+                      entity_id: '{{ merker }}'
+              - conditions:
+                  - condition: time
+                    after: '22:00:00'
+                    before: '04:00:00'
+                sequence:
+                  - action: input_boolean.turn_off
+                    target:
+                      entity_id: '{{ merker }}'
+              - conditions:
+                  - condition: time
+                    after: '04:00:00'
+                    before: '08:00:00'
+                  - condition: template
+                    value_template: "{{ trigger.to_state.state == 'Automatik' and is_state(sensor, 'home') }}"
+                sequence:
+                  - action: input_boolean.turn_on
+                    target:
+                      entity_id: '{{ merker }}'
+              - conditions:
+                  - condition: time
+                    after: '04:00:00'
+                    before: '08:00:00'
+                sequence:
+                  - action: input_boolean.turn_off
+                    target:
+                      entity_id: '{{ merker }}'
+
       - conditions:
           - condition: trigger
             id: status
@@ -58,38 +194,34 @@ actions:
             before: '08:00:00'
         sequence:
           - variables:
-              merker:
+              merker_zu_sensor:
                 sensor.person1_anwesenheit_prufung: input_boolean.anwesend_person1_morgens
                 sensor.person2_anwesenheit_prufung: input_boolean.anwesend_person2_morgens
                 sensor.person3_anwesenheit_prufung: input_boolean.anwesend_person3_morgens
                 sensor.person4_anwesenheit_prufung: input_boolean.anwesend_person4_morgens
                 sensor.person5_anwesenheit_prufung: input_boolean.anwesend_person5_morgens
-              raumklima:
+              modus_zu_sensor:
                 sensor.person1_anwesenheit_prufung: input_select.raumklima_anwesenheit_person1
                 sensor.person2_anwesenheit_prufung: input_select.raumklima_anwesenheit_person2
                 sensor.person3_anwesenheit_prufung: input_select.raumklima_anwesenheit_person3
                 sensor.person4_anwesenheit_prufung: input_select.raumklima_anwesenheit_person4
                 sensor.person5_anwesenheit_prufung: input_select.raumklima_anwesenheit_person5
-              ziel: '{{ merker[trigger.entity_id] }}'
-              raumklima_status: '{{ states(raumklima[trigger.entity_id]) | lower }}'
-          - condition: template
-            value_template: '{{ raumklima_status != ''abwesend'' }}'
+              merker: '{{ merker_zu_sensor[trigger.entity_id] }}'
+              modus: '{{ states(modus_zu_sensor[trigger.entity_id]) }}'
           - choose:
               - conditions:
                   - condition: template
-                    value_template: '{{ trigger.to_state.state == ''home'' }}'
+                    value_template: "{{ trigger.to_state.state == 'home' and modus == 'Automatik' }}"
                 sequence:
                   - action: input_boolean.turn_on
                     target:
-                      entity_id: '{{ ziel }}'
+                      entity_id: '{{ merker }}'
               - conditions:
                   - condition: template
-                    value_template: >-
-                      {{ trigger.to_state.state in ['not_home',
-                      'Home_Erweitert'] }}
+                    value_template: "{{ trigger.to_state.state != 'home' }}"
                 sequence:
                   - action: input_boolean.turn_off
                     target:
-                      entity_id: '{{ ziel }}'
+                      entity_id: '{{ merker }}'
 mode: queued
 max: 10

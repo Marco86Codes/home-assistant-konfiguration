@@ -174,33 +174,30 @@ Ist der Radarsensor `unknown` oder `unavailable`, verwendet die Automation den O
 
 ## Morgendliche Anwesenheit für die Heizungssteuerung
 
-Für die morgendliche Heizungssteuerung wird zusätzlich zu den regulären Anwesenheits-Helfern ein separater Morgen-Anwesenheitsmerker verwendet.
+Für die morgendliche Heizungssteuerung wird zusätzlich zu den regulären Anwesenheits-Helfern ein separater Morgen-Anwesenheitsmerker verwendet. Er beeinflusst das effektive Ende der Nachtabsenkung in den Raumsteuerungssensoren.
 
-Hintergrund ist, dass Smartphones nachts teilweise ausgeschaltet sind oder sich im Flugmodus befinden, beispielsweise während sie geladen werden. Dadurch kann die Standortübertragung über OwnTracks am Morgen verzögert erfolgen. Eine fehlende oder noch nicht aktualisierte Standortmeldung soll deshalb nicht unmittelbar dazu führen, dass eine Person als abwesend gewertet wird.
+Die Automation verwaltet den Merker abhängig vom individuellen Raumklima-Anwesenheitsmodus:
 
-Der Morgen-Anwesenheitsmerker wird zunächst vorsorglich auf `on` gesetzt:
+- **22:00 Uhr:** Der Morgen-Anwesenheitsmerker wird eingeschaltet, wenn der zugehörige Raumklima-Modus `Automatik` ist. Bei `Anwesend` oder `Abwesend` wird er ausgeschaltet.
+- **Home-Assistant-Neustart zwischen 22:00 und 04:00 Uhr:** Dieselbe Zuordnung wird anhand des aktuellen Modus vorgenommen.
+- **Änderung des Anwesenheitsmodus zwischen 22:00 und 04:00 Uhr:** Bei `Automatik` wird der Merker eingeschaltet, bei jedem anderen Modus ausgeschaltet.
+- **Änderung des Anwesenheitsmodus zwischen 04:00 und 08:00 Uhr:** Der Merker wird nur eingeschaltet, wenn der Modus `Automatik` und der aktuelle Prüf-Sensorzustand `home` ist. Andernfalls wird er ausgeschaltet.
+- **Änderung des Anwesenheits-Prüfsensors zwischen 04:00 und 08:00 Uhr:** `home` schaltet den Merker ein, sofern der zugehörige Modus `Automatik` ist. Jeder andere Sensorzustand schaltet den Merker aus.
+- **08:00 Uhr:** Alle Morgen-Anwesenheitsmerker werden ausgeschaltet.
 
-- Täglich um 22:00 Uhr werden alle Morgen-Anwesenheitsmerker eingeschaltet.
-- Bei einem Home-Assistant-Neustart zwischen 22:00 und 04:00 Uhr werden sie ebenfalls eingeschaltet.
+| Auslöser zwischen 04:00 und 08:00 Uhr | Voraussetzung | Morgen-Anwesenheitsmerker |
+|---|---|---|
+| Prüf-Sensor wechselt auf `home` | Modus `Automatik` | `on` |
+| Prüf-Sensor wechselt auf `home` | Modus nicht `Automatik` | Keine Änderung durch diesen Statuszweig; der Moduswechsel schaltet den Merker aus. |
+| Prüf-Sensor wechselt auf `not_home`, `Home_Erweitert`, `unknown` oder `unavailable` | beliebiger Modus | `off` |
+| Raumklima-Modus ändert sich | Modus `Automatik` und Prüf-Sensor aktuell `home` | `on` |
+| Raumklima-Modus ändert sich | alle anderen Kombinationen | `off` |
 
-Zwischen 04:00 und 08:00 Uhr aktualisiert eine separate Automation die Merker anhand von Änderungen der jeweiligen Anwesenheits-Prüfsensoren, sofern der individuelle Anwesenheitsmodus der jeweiligen Person für die Raumklimasteuerung nicht auf `Abwesend` steht. Ist der Modus `Abwesend`, bleibt der Morgen-Anwesenheitsmerker unverändert.
+Die Zustände `Home_Erweitert`, `unknown` und `unavailable` werden in dieser morgendlichen Auswertung somit wie eine Abwesenheit behandelt. Das unterscheidet sich bewusst von der allgemeinen OwnTracks-Anwesenheitsautomation, bei der `unknown` oder `unavailable` den zuletzt gespeicherten Zustand erhalten können.
 
-Bei erfüllter Bedingung gelten folgende Zuordnungen:
+Beim Erreichen von 04:00 Uhr erfolgt keine zusätzliche automatische Prüfung eines bereits bestehenden Sensorzustands. Eine Aktualisierung erfolgt erst durch eine Änderung des Prüf-Sensors oder des Raumklima-Modus oder durch einen Home-Assistant-Neustart innerhalb des Zeitfensters. Ein Home-Assistant-Neustart zwischen 04:00 und 08:00 Uhr setzt den Merker anhand des aktuellen Modus und des aktuellen Prüf-Sensorzustands: Nur `Automatik` zusammen mit `home` führt zu `on`.
 
-| Zustand des Anwesenheits-Prüfsensors | Morgen-Anwesenheitsmerker |
-|---|---|
-| `home` | `on` |
-| `not_home` | `off` |
-| `Home_Erweitert` | `off` |
-| `unknown` oder `unavailable` | Bisherigen Zustand beibehalten |
-
-Sofern der individuelle Anwesenheitsmodus nicht auf `Abwesend` steht, gilt eine Person morgens zunächst als anwesend, bis eine eindeutige Abwesenheit gemeldet wird. Auch der Aufenthalt innerhalb der erweiterten Zone wird für diese morgendliche Auswertung bereits als Abwesenheit gewertet.
-
-Die Automation reagiert innerhalb des Zeitfensters von 04:00 bis 08:00 Uhr auf Zustandsänderungen der Prüf-Sensoren. Beim Erreichen von 04:00 Uhr erfolgt keine zusätzliche automatische Prüfung des zu diesem Zeitpunkt bereits bestehenden Sensorzustands.
-
-Nach 08:00 Uhr werden die Morgen-Anwesenheitsmerker durch diese Automation nicht weiter aktualisiert. Sie werden auch nicht automatisch um 08:00 Uhr ausgeschaltet. Der gespeicherte Zustand bleibt erhalten und wird von der Raumklimasteuerung nach Ende des jeweiligen morgendlichen Zeitfensters nicht mehr ausgewertet.
-
-Der Morgen-Anwesenheitsmerker wird anschließend von den raumbezogenen Steuerungssensoren für die morgendliche Heizungssteuerung ausgewertet.
+Die Raumklimasteuerung verwendet den Morgen-Anwesenheitsmerker zur Berechnung des effektiven Endes der Nachtabsenkung. Ist an einem Nicht-Wochenendtag kein Morgen-Merker aktiv, wird die Nachtabsenkung bis zum abweichenden Ende (`nacht_ende_wochenende`) verlängert.
 
 ## Mittagspausen-Anwesenheit für die Heizungssteuerung
 
@@ -247,7 +244,7 @@ Die konkrete Steuerungslogik wird unabhängig von der Standorterkennung umgesetz
 
 - [Aktualisierung OwnTracks Anwesenheit Home](../skripte/home-assistant/automationen/aktualisierung-owntracks-anwesenheit-home.yaml) – Aktualisiert die normalen und erweiterten Anwesenheits-Helfer anhand der Prüf-Sensoren und der Radar-Auswertung
 - [Aktualisierung OwnTracks Anwesenheit Mittagspause](../skripte/home-assistant/automationen/aktualisierung-owntracks-anwesenheit-mittagspause.yaml) – Aktiviert den Mittagspausen-Anwesenheitsmerker werktags um 11 Uhr bei Raumklima-Modus `Automatik`, prüft ab 12:30 Uhr die Anwesenheit und deaktiviert den Merker bei Abwesenheit; spätestens um 13:30 Uhr wird er ausgeschaltet
-- [Aktualisierung OwnTracks Anwesenheit Morgens](../skripte/home-assistant/automationen/aktualisierung-owntracks-anwesenheit-morgens.yaml) – Setzt die Morgen-Anwesenheitsmerker um 22 Uhr und bei einem Home-Assistant-Neustart zwischen 22 und 04 Uhr auf `on` und aktualisiert sie anhand der Prüf-Sensoren zwischen 04 und 08 Uhr, sofern der individuelle Raumklima-Anwesenheitsmodus nicht auf `Abwesend` steht
+- [Aktualisierung OwnTracks Anwesenheit Morgens](../skripte/home-assistant/automationen/aktualisierung-owntracks-anwesenheit-morgens.yaml) – Setzt die Morgen-Anwesenheitsmerker um 22 Uhr, bei Moduswechseln und bei Home-Assistant-Neustarts abhängig vom individuellen Raumklima-Modus. Zwischen 04 und 08 Uhr werden zusätzlich Prüf-Sensoränderungen berücksichtigt; um 08 Uhr werden alle Merker ausgeschaltet
 - [Aktualisierung Radar Anwesenheit Home](../skripte/home-assistant/automationen/aktualisierung-radar-anwesenheit-home.yaml) – Aktualisiert den Radar-Anwesenheits-Helfer mit 1 beziehungsweise 30 Minuten Verzögerung
 - [Aktualisierung Status Home Office](../skripte/home-assistant/automationen/aktualisierung-status-home-office.yaml) – Aktualisiert den Home-Office-Helfer anhand des WLAN-Geräte-Trackers eines Laptops
 - [Freebox](../apps/freebox.md) – Einbindung der Freebox zur Überwachung von Netzwerkgeräten
