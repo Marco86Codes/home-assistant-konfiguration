@@ -19,6 +19,13 @@ input_boolean:
     icon: mdi:account-check
 
   # ------------------------------------------------------
+  # STATUS HEIZUNG - ENTLUEFTUNGSMODUS
+  # ------------------------------------------------------
+  status_heizung_enlueftungsmodus:
+    name: Status Heizung Entlueftungsmodus
+    icon: mdi:account-check
+
+  # ------------------------------------------------------
   # STATUS MIDEA PORTASPLIT - EIN ODER AUS
   # ------------------------------------------------------
   status_midea_portasplit:

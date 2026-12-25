@@ -50,6 +50,7 @@ Die globalen Heizungs- und Midea-Helfer sowie die raumbezogenen Steuerungssensor
 | Helfer | Funktion |
 | --- | --- |
 | `input_boolean.status_heizung` | Globale Heizungsfreigabe |
+| `input_boolean.status_heizung_enlueftungsmodus` | Aktiviert beziehungsweise beendet den Entlüftungsmodus zum Entlüften der Heizkörper |
 | `input_boolean.status_midea_portasplit` | Betriebsfreigabe der Portasplit |
 | `input_number.heizung_temperatur_minimum` | Minimale Solltemperatur (0–15 °C), beispielsweise bei geöffnetem Fenster oder aktiver Midea-Unterstützung |
 | `input_number.heizung_temperatur_abgesenkt_stufe_1` | Erste Absenkungsstufe (0–30 °C), insbesondere bei Anwesenheit nur innerhalb der erweiterten Zone nach dem Tagesfenster |
@@ -309,6 +310,16 @@ Beim Einschalten der globalen Heizungsfreigabe werden die Automationen mit dem L
 
 Änderungen an einem der fünf zentralen Temperaturhelfer – Minimum, Absenkungsstufe 1, Absenkungsstufe 2, Modus Abwesend oder Standard – lösen die zugeordneten Raumheizungsautomationen erneut aus. Die Automation enthält zusätzlich eine Midea-Temperaturaktualisierung unter der vorhandenen Gerätebedingung `switch.is_off`. Der Midea-Solltemperatursensor verwendet für seine Nachtabsenkung ausschließlich `input_number.heizung_temperatur_abgesenkt_stufe_2`.
 
+### Entlüftungsmodus für die Heizkörper
+
+Der separate Helfer `input_boolean.status_heizung_enlueftungsmodus` aktiviert beziehungsweise beendet den Entlüftungsmodus. Er ist unabhängig von der globalen Heizungsfreigabe `input_boolean.status_heizung` und wird über die gleichnamige Kachel im Raumklima-Dashboard bedient.
+
+Beim Aktivieren des Entlüftungsmodus deaktiviert die Automation `Heizung Entlüftungsmodus` alle Raumheizungsautomationen mit dem Label `heizung` und beendet deren laufende Aktionen. Anschließend setzt sie die Solltemperatur der Heizkörperthermostate auf 30 °C und die Ventilöffnungsgrade auf 100 %, damit die Heizkörperventile zum Entlüften vollständig geöffnet werden.
+
+Beim Deaktivieren des Entlüftungsmodus werden die Raumheizungsautomationen mit dem Label `heizung` wieder aktiviert. Nach einer Wartezeit von zehn Sekunden werden sie mit `skip_condition: true` erneut ausgelöst, damit die aktuelle Raumsteuerung wieder angewendet wird.
+
+Die GitHub-Automation enthält aus Gründen der Anonymisierung nur jeweils eine beispielhafte Klima- und Ventil-Entität. In der eigenen Installation müssen alle zu berücksichtigenden Heizkörperthermostate und Ventile ergänzt werden. Die Automation `Heizung Entlüftungsmodus` selbst darf nicht das Label `heizung` tragen, da sie sonst beim Aktivieren des Entlüftungsmodus ebenfalls deaktiviert würde.
+
 ## Midea Portasplit im Heizbetrieb
 
 ### Betriebsoption und Batteriefreigabe
@@ -354,7 +365,7 @@ Für die labelbasierte Steuerung sind die folgenden Label-IDs vorgesehen:
 
 | Label-ID | Verwendung |
 | :--- | :--- |
-| `heizung` | Gruppierung der Raumheizungsautomationen zur gemeinsamen Aktivierung und Deaktivierung über den globalen Heizungsstatus |
+| `heizung` | Gruppierung der Raumheizungsautomationen zur gemeinsamen Aktivierung und Deaktivierung über den globalen Heizungsstatus sowie zur vorübergehenden Deaktivierung im Entlüftungsmodus |
 | `midea_portasplit_heizung` | Aktivierung und Deaktivierung der Midea-Heizautomation in Abhängigkeit vom gewählten Betriebsmodus |
 | `midea_portasplit_kuhlung` | Für eine spätere automatisierte Kühlungsregelung vorgesehen; bereits in der Modusautomation berücksichtigt |
 
@@ -409,6 +420,7 @@ Die beiden Packages werden über die vorhandene Package-Einbindung geladen.
 
 ### Automationen
 
+- [Heizung – Entlüftungsmodus (Beispiel)](../skripte/home-assistant/automationen/heizung-enlueftungsmodus.yaml) – Deaktiviert die mit dem Label `heizung` gruppierten Raumheizungsautomationen zum Entlüften, setzt die Thermostat-Solltemperaturen auf 30 °C und die Ventilöffnungsgrade auf 100 %; aktiviert die Raumsteuerungen beim Beenden wieder.
 - [Heizung – Geräteeinstellungen extern (Beispiel)](../skripte/home-assistant/automationen/heizung-geraeteeinstellungen-extern_beispiel.yaml) – Beispiel zur Thermostatkonfiguration bei externer Temperaturmessung
 - [Heizung – Geräteeinstellungen intern (Beispiel)](../skripte/home-assistant/automationen/heizung-geraeteeinstellungen-intern-beispiel.yaml) – Beispiel zur Thermostatkonfiguration bei interner Temperaturmessung
 - [Heizung – Raum (Beispiel)](../skripte/home-assistant/automationen/heizung_raum_beispiel.yaml) – Beispiel einer raumbezogenen Heizungssteuerung

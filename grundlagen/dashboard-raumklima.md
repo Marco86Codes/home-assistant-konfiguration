@@ -58,6 +58,7 @@ Die Anzeige beschreibt damit den für diese Konfiguration relevanten Fensterzust
 | Anzeige | Entität | Funktion |
 | :--- | :--- | :--- |
 | Heizung | `input_boolean.status_heizung` | Globale Heizungssteuerung; Umschalten durch Antippen |
+| Entlüftungsmodus | `input_boolean.status_heizung_enlueftungsmodus` | Aktiviert beziehungsweise beendet den Entlüftungsmodus zum Entlüften der Heizkörper |
 | Minimum | `input_number.heizung_temperatur_minimum` | Anzeige der minimalen Temperaturvorgabe |
 | Modus Abwesend | `input_number.heizung_temperatur_modus_abwesend` | Anzeige der Temperaturvorgabe bei manuellem Anwesenheitsmodus `Abwesend` |
 | Abgesenkt Stufe 2 | `input_number.heizung_temperatur_abgesenkt_stufe_2` | Anzeige der zweiten abgesenkten Temperatur |
@@ -66,7 +67,9 @@ Die Anzeige beschreibt damit den für diese Konfiguration relevanten Fensterzust
 
 Bei aktivierter Heizungssteuerung wird die Heizungs-Kachel gelb (`#F4D03F`) mit schwarzer Schrift dargestellt. Bei deaktivierter Steuerung bleibt der Hintergrund transparent.
 
-Die fünf Temperaturvorgaben werden separat angezeigt und dienen der Übersicht. Ihre Tippaktionen sind deaktiviert, sodass die Werte nicht versehentlich durch Antippen verändert werden können. Nur die Heizungs-Kachel kann zur globalen Aktivierung beziehungsweise Deaktivierung angetippt werden.
+Die fünf Temperaturvorgaben werden separat angezeigt und dienen der Übersicht. Ihre Tippaktionen sind deaktiviert, sodass die Werte nicht versehentlich durch Antippen verändert werden können. Die Heizungs-Kachel steuert die globale Heizungsfreigabe; die Entlüftungsmodus-Kachel aktiviert beziehungsweise beendet den Entlüftungsmodus.
+
+Die Entlüftungsmodus-Kachel wird bei Aktivierung rot (`#E74C3C`) mit weißer Schrift dargestellt. Im deaktivierten Zustand bleibt der Hintergrund transparent. Die zugehörige Automation stoppt die mit dem Label `heizung` gruppierten Raumheizungsautomationen, setzt die Thermostat-Solltemperaturen auf 30 °C und öffnet die Heizkörperventile auf 100 %. Beim Beenden des Entlüftungsmodus werden die Raumheizungsautomationen wieder aktiviert und nach zehn Sekunden erneut ausgelöst.
 
 ## Midea Portasplit
 

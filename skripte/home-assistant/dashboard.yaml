@@ -1580,6 +1580,43 @@ views:
                           color: black !important;
                         {% endif %}
                       }
+              - type: tile
+                entity: input_boolean.status_heizung_enlueftungsmodus
+                name: Entlüftungsmodus
+                icon: none
+                show_entity_picture: false
+                vertical: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+                features_position: bottom
+                card_mod:
+                  style:
+                    .: |
+                      ha-card {
+                        {% if states('input_boolean.status_heizung_enlueftungsmodus') == 'on' %}
+                          background: #E74C3C !important;
+                        {% else %}
+                          background: transparent !important;
+                        {% endif %}
+                        box-shadow: none !important;
+                        border: none !important;
+                        margin-top: 0px !important;
+                        margin-bottom: -4px !important;
+                      }
+                      ha-tile-icon {
+                        display: none !important;
+                      }
+                    ha-tile-info$: |
+                      .primary {
+                        font-size: 14px !important;
+                        color: white !important;
+                      }
+                      .secondary {
+                        font-size: 16px !important;
+                        color: white !important;
+                      }
           - square: false
             type: grid
             columns: 1
