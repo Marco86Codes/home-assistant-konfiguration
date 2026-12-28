@@ -375,7 +375,9 @@ Die Labels müssen in Home Assistant angelegt und den entsprechenden Automatione
 
 ## Dashboard-Anzeige
 
-Das separate Package `raumklima_dashboard.yaml` bereitet den gemeldeten Heizungszustand (`off`, `heat`, `idle`, `unknown`) und den besonderen Fensterkontakt der Portasplit für die Darstellung auf. Diese Anzeigesensoren steuern keine Geräte. Sie sind von den Steuerungssensoren zu unterscheiden, die `off` oder eine Temperatur-Entity-ID zurückgeben.
+Das separate Package `raumklima_dashboard.yaml` enthält Template-Sensoren für die Dashboard-Darstellung. Dazu gehören die Heizungszustände (`off`, `heat`, `idle`, `unknown`), der besondere Fensterkontakt der Portasplit sowie sechs aggregierte Sensoren zur Anzeige der Raumanzahl je Temperaturvorgabe und der nicht zugeordneten Steuerungszustände.
+
+Die fünf Anzahl-Sensoren zählen, wie viele Raumsteuerungssensoren aktuell jeweils einen der zentralen Temperaturhelfer zurückgeben. Der sechste Sensor ermittelt die Differenz zwischen der Gesamtzahl der berücksichtigten Räume und der Summe dieser fünf Kategorien. Diese Anzeigesensoren steuern keine Geräte. Sie sind von den eigentlichen Raumsteuerungssensoren zu unterscheiden, die `off` oder eine Temperatur-Entity-ID zurückgeben.
 
 ## Verhalten bei Neustart und Nichtverfügbarkeit
 
@@ -412,7 +414,7 @@ Die beiden Packages werden über die vorhandene Package-Einbindung geladen.
 - [Heizungsregelung – Ablaufdiagramm](ablaufdiagramme/heizungsregelung_ablaufdiagramm.pdf) – Grafische Übersicht der zentralen Heizungslogik und der ergänzenden Midea-Regelung
 - [Home-Assistant-Konfiguration](konfiguration.md) – Aufbau der `configuration.yaml`, YAML-Einbindungen, Home-Assistant-Packages und Frontend-Themes
 - [Integration Midea](../apps/midea.md) – Einrichtung und Einbindung der Midea Portasplit in Home Assistant
-- [Raumklima – Dashboard-Anzeige](../skripte/home-assistant/sensoren/raumklima_dashboard.yaml) – Template-Sensoren zur zustandsabhängigen Darstellung der Heizungs- und Fensterzustände
+- [Raumklima – Dashboard-Anzeige](../skripte/home-assistant/sensoren/raumklima_dashboard.yaml) – Template-Sensoren für Heizungs- und Fensterzustände sowie Raumanzahl je Temperaturvorgabe und ungültige Steuerungszustände
 - [Mobilgeräte – Anwesenheits- und Home-Office-Helfer](../skripte/home-assistant/sensoren/mobilgeraete.yaml) – Anonymisierte Beispieldefinitionen der normalen, erweiterten, morgendlichen und mittagspausenbezogenen Anwesenheits-Helfer, des Radar-Helfers, eines Home-Office-Helfers und eines Anwesenheits-Prüfsensors
 - [Raumklimasteuerung](../skripte/home-assistant/sensoren/raumklima.yaml) – Zentrale Heizungs- und Midea-Helfer, drei raumbezogene Steuerungsbeispiele mit unterschiedlicher Berücksichtigung der Mittagspausen-Anwesenheit sowie die dynamische Solltemperatur der Midea Portasplit
 - [Solarsteuerung](solarsteuerung.md) – Dynamische AC-Leistungsregelung und wetterabhängige Mindest-SoC-Steuerung

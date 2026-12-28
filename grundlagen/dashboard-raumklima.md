@@ -9,9 +9,10 @@ Die Ansicht ist als **Sections-Ansicht** mit dem Pfad `klima`, dem Symbol `mdi:h
 | Bereich | Darstellung |
 | :--- | :--- |
 | Grundriss | Easy Floorplan Card |
-| Heizungssteuerung und Temperaturvorgaben | Tile-Karten |
-| Midea Portasplit | Tile-Karten und Anzeige im Grundriss |
+| Temperaturvorgaben und Raumanzahl | Markdown- und Tile-Karten |
 | Vergleich der Temperaturmessungen | Markdown- und Tile-Karten |
+| Globale Heizungssteuerung und Entlüftungsmodus | Tile-Karten |
+| Midea Portasplit | Tile-Karten und Anzeige im Grundriss |
 | Anwesenheitsmodi und Anwesenheitsübersicht | Tile-Karten |
 
 ## Grundriss
@@ -53,21 +54,30 @@ Deshalb wird hierfür der Template-Binärsensor `binary_sensor.kontakt_fenster_e
 
 Die Anzeige beschreibt damit den für diese Konfiguration relevanten Fensterzustand und nicht in jedem Betriebsmodus die tatsächliche mechanische Fensterposition.
 
+## Temperaturvorgaben und Raumanzahl
+
+Die zentralen Temperaturvorgaben werden in drei Spalten dargestellt: Name, Temperatur und Anzahl. Für jede der fünf Vorgaben zeigt ein zusätzlicher Template-Sensor, wie viele Raumsteuerungssensoren aktuell diese Temperaturvorgabe verwenden.
+
+| Vorgabe | Temperatur-Entität | Anzahl-Sensor |
+| :--- | :--- | :--- |
+| Minimum | `input_number.heizung_temperatur_minimum` | `sensor.heizung_anzahl_temperatur_minimum` |
+| Modus Abwesend | `input_number.heizung_temperatur_modus_abwesend` | `sensor.heizung_anzahl_temperatur_modus_abwesend` |
+| Abgesenkt Stufe 1 | `input_number.heizung_temperatur_abgesenkt_stufe_1` | `sensor.heizung_anzahl_temperatur_abgesenkt_stufe_1` |
+| Abgesenkt Stufe 2 | `input_number.heizung_temperatur_abgesenkt_stufe_2` | `sensor.heizung_anzahl_temperatur_abgesenkt_stufe_2` |
+| Standard | `input_number.heizung_temperatur_standard` | `sensor.heizung_anzahl_temperatur_standard` |
+
+Die zusätzliche Anzeige „Ungültiger Wert“ verwendet `sensor.heizung_anzahl_temperatur_ungultig`. Sie zählt die Raumsteuerungssensoren, deren Zustand keiner der fünf definierten Temperaturvorgaben entspricht. Bei einem Wert größer als null werden Beschriftung und Zahlenwert rot hervorgehoben.
+
+Die Zählsensoren befinden sich im separaten Package `raumklima_dashboard.yaml`. Die GitHub-Beispieldatei verwendet die drei anonymisierten Raumsteuerungssensoren aus `raumklima.yaml`. In der produktiven Konfiguration werden alle vorhandenen Raumsteuerungssensoren berücksichtigt.
+
 ## Globale Heizungssteuerung
 
 | Anzeige | Entität | Funktion |
 | :--- | :--- | :--- |
 | Heizung | `input_boolean.status_heizung` | Globale Heizungssteuerung; Umschalten durch Antippen |
 | Entlüftungsmodus | `input_boolean.status_heizung_enlueftungsmodus` | Aktiviert beziehungsweise beendet den Entlüftungsmodus zum Entlüften der Heizkörper |
-| Minimum | `input_number.heizung_temperatur_minimum` | Anzeige der minimalen Temperaturvorgabe |
-| Modus Abwesend | `input_number.heizung_temperatur_modus_abwesend` | Anzeige der Temperaturvorgabe bei manuellem Anwesenheitsmodus `Abwesend` |
-| Abgesenkt Stufe 2 | `input_number.heizung_temperatur_abgesenkt_stufe_2` | Anzeige der zweiten abgesenkten Temperatur |
-| Abgesenkt Stufe 1 | `input_number.heizung_temperatur_abgesenkt_stufe_1` | Anzeige der ersten abgesenkten Temperatur |
-| Standard | `input_number.heizung_temperatur_standard` | Anzeige der Standardtemperatur |
 
 Bei aktivierter Heizungssteuerung wird die Heizungs-Kachel gelb (`#F4D03F`) mit schwarzer Schrift dargestellt. Bei deaktivierter Steuerung bleibt der Hintergrund transparent.
-
-Die fünf Temperaturvorgaben werden separat angezeigt und dienen der Übersicht. Ihre Tippaktionen sind deaktiviert, sodass die Werte nicht versehentlich durch Antippen verändert werden können. Die Heizungs-Kachel steuert die globale Heizungsfreigabe; die Entlüftungsmodus-Kachel aktiviert beziehungsweise beendet den Entlüftungsmodus.
 
 Die Entlüftungsmodus-Kachel wird bei Aktivierung rot (`#E74C3C`) mit weißer Schrift dargestellt. Im deaktivierten Zustand bleibt der Hintergrund transparent. Die zugehörige Automation stoppt die mit dem Label `heizung` gruppierten Raumheizungsautomationen, setzt die Thermostat-Solltemperaturen auf 30 °C und öffnet die Heizkörperventile auf 100 %. Beim Beenden des Entlüftungsmodus werden die Raumheizungsautomationen wieder aktiviert und nach zehn Sekunden erneut ausgelöst.
 
@@ -156,7 +166,7 @@ Für weitere Räume können die Grundrisselemente, Messwertanzeigen und der Heiz
 
 ## Funktionsprüfung
 
-Nach Anpassungen der Ansicht sollten die Zuordnung der Messwerte, die Heizungsfarben, die Fensteranzeige in den unterschiedlichen Midea-Betriebsoptionen, die Sichtbarkeit der Solltemperaturen sowie die Anwesenheitsfarben einschließlich des Mittagspausen-Status geprüft werden. Auch die beiden Bedienaktionen für den globalen Heizungsstatus und die Midea-Betriebsoption sollten kontrolliert werden.
+Nach Anpassungen der Ansicht sollten die Zuordnung der Messwerte, die Heizungsfarben, die Fensteranzeige in den unterschiedlichen Midea-Betriebsoptionen, die Sichtbarkeit der Solltemperaturen sowie die Anwesenheitsfarben einschließlich des Mittagspausen-Status geprüft werden. Zusätzlich sind die fünf Raumanzahl-Sensoren, die Summe der Raumzuordnungen und die rot markierte Anzeige bei ungültigen Werten zu kontrollieren. Auch die Bedienaktionen für den globalen Heizungsstatus, den Entlüftungsmodus und die Midea-Betriebsoption sollten geprüft werden.
 
 ## 🔗 Verwendung & Verknüpfungen
 

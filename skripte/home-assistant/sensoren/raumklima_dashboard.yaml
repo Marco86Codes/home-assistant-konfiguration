@@ -20,6 +20,131 @@ template:
 
   - sensor:
       # ------------------------------------------------------
+      # HEIZUNG - ANZAHL RÄUME TEMPERATUR ABGESENKT STUFE 1
+      # ------------------------------------------------------
+      - name: "Heizung Anzahl Temperatur Abgesenkt Stufe 1"
+        unique_id: heizung_anzahl_temperatur_abgesenkt_stufe_1
+        icon: mdi:thermometer-minus
+        state: >
+          {% set sensoren = [
+            'sensor.heizung_raum_beispiel_steuerung',
+            'sensor.heizung_raum_beispiel_mit_midea_steuerung',
+            'sensor.heizung_raum_beispiel_mittagspausen_anwesenheit_steuerung'
+          ] %}
+          {{ expand(sensoren)
+             | selectattr('state', 'eq', 'input_number.heizung_temperatur_abgesenkt_stufe_1')
+             | list | count }}
+
+      # ------------------------------------------------------
+      # HEIZUNG - ANZAHL RÄUME TEMPERATUR ABGESENKT STUFE 2
+      # ------------------------------------------------------
+      - name: "Heizung Anzahl Temperatur Abgesenkt Stufe 2"
+        unique_id: heizung_anzahl_temperatur_abgesenkt_stufe_2
+        icon: mdi:thermometer-low
+        state: >
+          {% set sensoren = [
+            'sensor.heizung_raum_beispiel_steuerung',
+            'sensor.heizung_raum_beispiel_mit_midea_steuerung',
+            'sensor.heizung_raum_beispiel_mittagspausen_anwesenheit_steuerung'
+          ] %}
+          {{ expand(sensoren)
+             | selectattr('state', 'eq', 'input_number.heizung_temperatur_abgesenkt_stufe_2')
+             | list | count }}
+
+      # ------------------------------------------------------
+      # HEIZUNG - ANZAHL RÄUME TEMPERATUR MINIMUM
+      # ------------------------------------------------------
+      - name: "Heizung Anzahl Temperatur Minimum"
+        unique_id: heizung_anzahl_temperatur_minimum
+        icon: mdi:thermometer-low
+        state: >
+          {% set sensoren = [
+            'sensor.heizung_raum_beispiel_steuerung',
+            'sensor.heizung_raum_beispiel_mit_midea_steuerung',
+            'sensor.heizung_raum_beispiel_mittagspausen_anwesenheit_steuerung'
+          ] %}
+          {{ expand(sensoren)
+             | selectattr('state', 'eq', 'input_number.heizung_temperatur_minimum')
+             | list | count }}
+
+      # ------------------------------------------------------
+      # HEIZUNG - ANZAHL RÄUME TEMPERATUR MODUS ABWESEND
+      # ------------------------------------------------------
+      - name: "Heizung Anzahl Temperatur Modus Abwesend"
+        unique_id: heizung_anzahl_temperatur_modus_abwesend
+        icon: mdi:thermometer-minus
+        state: >
+          {% set sensoren = [
+            'sensor.heizung_raum_beispiel_steuerung',
+            'sensor.heizung_raum_beispiel_mit_midea_steuerung',
+            'sensor.heizung_raum_beispiel_mittagspausen_anwesenheit_steuerung'
+          ] %}
+          {{ expand(sensoren)
+             | selectattr('state', 'eq', 'input_number.heizung_temperatur_modus_abwesend')
+             | list | count }}
+
+      # ------------------------------------------------------
+      # HEIZUNG - ANZAHL RÄUME TEMPERATUR STANDARD
+      # ------------------------------------------------------
+      - name: "Heizung Anzahl Temperatur Standard"
+        unique_id: heizung_anzahl_temperatur_standard
+        icon: mdi:thermometer
+        state: >
+          {% set sensoren = [
+            'sensor.heizung_raum_beispiel_steuerung',
+            'sensor.heizung_raum_beispiel_mit_midea_steuerung',
+            'sensor.heizung_raum_beispiel_mittagspausen_anwesenheit_steuerung'
+          ] %}
+          {{ expand(sensoren)
+             | selectattr('state', 'eq', 'input_number.heizung_temperatur_standard')
+             | list | count }}
+
+      # ------------------------------------------------------
+      # HEIZUNG - ANZAHL RÄUME TEMPERATUR UNGÜLTIG
+      # ------------------------------------------------------
+      - name: "Heizung Anzahl Temperatur Ungültig"
+        unique_id: heizung_anzahl_temperatur_ungueltig
+        icon: mdi:thermometer-alert
+        state: >
+          {% set sensoren = [
+            'sensor.heizung_raum_beispiel_steuerung',
+            'sensor.heizung_raum_beispiel_mit_midea_steuerung',
+            'sensor.heizung_raum_beispiel_mittagspausen_anwesenheit_steuerung'
+          ] %}
+
+          {% set anzahl_raeume = sensoren | count %}
+
+          {% set stufe_1 = states('sensor.heizung_anzahl_temperatur_abgesenkt_stufe_1') | int(0) %}
+          {% set stufe_2 = states('sensor.heizung_anzahl_temperatur_abgesenkt_stufe_2') | int(0) %}
+          {% set minimum = states('sensor.heizung_anzahl_temperatur_minimum') | int(0) %}
+          {% set abwesend = states('sensor.heizung_anzahl_temperatur_modus_abwesend') | int(0) %}
+          {% set standard = states('sensor.heizung_anzahl_temperatur_standard') | int(0) %}
+
+          {{ anzahl_raeume - stufe_1 - stufe_2 - minimum - abwesend - standard }}
+
+      # ------------------------------------------------------
+      # HEIZUNG RAUM 1 – STEUERUNG ANZEIGE
+      # ------------------------------------------------------
+      - name: "Heizung Raum1 Steuerung Anzeige"
+        unique_id: heizung_raum1_steuerung_anzeige
+        icon: mdi:fire
+        state: >
+          {% set modus = states('climate.heizung_raum1') %}
+          {% set running = state_attr('climate.heizung_raum1', 'running_state') %}
+          {% set hvac = state_attr('climate.heizung_raum1', 'hvac_action') %}
+          {% if is_state('input_boolean.status_heizung', 'off') or modus == 'off' %}
+            off
+          {% elif modus in ['unknown', 'unavailable'] %}
+            unknown
+          {% elif running == 'heat' or (running is none and hvac == 'heating') %}
+            heat
+          {% elif running == 'idle' or (running is none and hvac == 'idle') %}
+            idle
+          {% else %}
+            unknown
+          {% endif %}
+
+      # ------------------------------------------------------
       # HEIZUNG RAUM 1 – STEUERUNG ANZEIGE
       # ------------------------------------------------------
       - name: "Heizung Raum1 Steuerung Anzeige"

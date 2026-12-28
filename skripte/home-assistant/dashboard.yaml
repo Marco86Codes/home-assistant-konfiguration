@@ -1541,337 +1541,403 @@ views:
             type: grid
             columns: 3
             cards:
-              - type: tile
-                entity: input_boolean.status_heizung
-                name: Heizung
-                icon: none
-                show_entity_picture: false
-                vertical: true
-                tap_action:
-                  action: toggle
-                features_position: bottom
+              - type: markdown
+                content: '**Name**'
                 card_mod:
-                  style:
-                    .: |
-                      ha-card {
-                        {% if states('input_boolean.status_heizung') == 'on' %}
-                          background: #F4D03F !important;
-                        {% else %}
-                          background: transparent !important;
-                        {% endif %}
-                        box-shadow: none !important;
-                        border: none !important;
-                        margin-top: 0px !important;
-                        margin-bottom: -4px !important;
-                      }
-                      ha-tile-icon {
-                        display: none !important;
-                      }
-                    ha-tile-info$: |
-                      .primary {
-                        font-size: 14px !important;
-                        {% if states('input_boolean.status_heizung') == 'on' %}
-                          color: black !important;
-                        {% endif %}
-                      }
-                      .secondary {
-                        font-size: 16px !important;
-                        {% if states('input_boolean.status_heizung') == 'on' %}
-                          color: black !important;
-                        {% endif %}
-                      }
-              - type: tile
-                entity: input_boolean.status_heizung_enlueftungsmodus
-                name: Entlüftungsmodus
-                icon: none
-                show_entity_picture: false
-                vertical: true
-                tap_action:
-                  action: toggle
-                icon_tap_action:
-                  action: toggle
-                features_position: bottom
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    }
+              - type: markdown
+                content: '**Temperatur**'
                 card_mod:
-                  style:
-                    .: |
-                      ha-card {
-                        {% if states('input_boolean.status_heizung_enlueftungsmodus') == 'on' %}
-                          background: #E74C3C !important;
-                        {% else %}
-                          background: transparent !important;
-                        {% endif %}
-                        box-shadow: none !important;
-                        border: none !important;
-                        margin-top: 0px !important;
-                        margin-bottom: -4px !important;
-                      }
-                      ha-tile-icon {
-                        display: none !important;
-                      }
-                    ha-tile-info$: |
-                      .primary {
-                        font-size: 14px !important;
-                        color: white !important;
-                      }
-                      .secondary {
-                        font-size: 16px !important;
-                        color: white !important;
-                      }
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    }
+              - type: markdown
+                content: '**Anzahl**'
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    }
+            card_mod:
+              style: |
+                :host {
+                  --grid-card-gap: 4px;
+                  margin-top: -8px !important;
+                  margin-bottom: -8px !important;
+                }
+                ha-tile-info$: |
+                  .primary {
+                    font-size: 14px !important;
+                  }
           - square: false
             type: grid
-            columns: 1
+            columns: 3
             cards:
-              - type: tile
-                entity: input_select.option_midea_portasplit
-                name: Midea Portasplit
-                icon: none
-                show_entity_picture: false
-                vertical: true
-                tap_action:
-                  action: perform-action
-                  perform_action: input_select.select_next
-                  target:
-                    entity_id: input_select.option_midea_portasplit
-                  data:
-                    cycle: true
-                features_position: bottom
+              - type: markdown
+                content: |2
+                    {{ state_attr('input_number.heizung_temperatur_minimum', 'friendly_name')
+                     | replace('Heizung', ' ') 
+                     | replace('Temperatur', ' ') }}
+                text_only: true
                 card_mod:
-                  style:
-                    .: |
-                      ha-card {
-                        {% if states('input_select.option_midea_portasplit') == 'Demontiert' %}
-                          background: #9E9E9E !important;
-                        {% elif states('input_boolean.status_midea_portasplit') == 'on' %}
-                          background: #F4D03F !important;
-                        {% else %}
-                          background: transparent !important;
-                        {% endif %}
-                        box-shadow: none !important;
-                        border: none !important;
-                        margin-top: 0px !important;
-                        margin-bottom: -4px !important;
-                      }
-                      ha-tile-icon {
-                        display: none !important;
-                      }
-                    ha-tile-info$: |
-                      .primary {
-                        font-size: 14px !important;
-                        {% if states('input_boolean.status_midea_portasplit') == 'on' %}
-                          color: black !important;
-                        {% endif %}
-                      }
-                      .secondary {
-                        font-size: 16px !important;
-                        {% if states('input_boolean.status_midea_portasplit') == 'on' %}
-                          color: black !important;
-                        {% endif %}
-                      }
-            grid_options:
-              columns: 4
-          - square: false
-            type: grid
-            columns: 2
-            cards:
-              - type: tile
-                entity: sensor.klimaanlage_portasplit_innentemperatur
-                name: Ist-Temperatur
-                icon: none
-                show_entity_picture: false
-                vertical: true
-                tap_action:
-                  action: none
-                features_position: bottom
-                card_mod:
-                  style:
-                    .: |
-                      ha-card {
-                        background: transparent !important;
-                        box-shadow: none !important;
-                        border: none !important;
-                        margin-top: 0px !important;
-                        margin-bottom: -4px !important;
-                      }
-                      ha-tile-icon {
-                        display: none !important;
-                      }
-                    ha-tile-info$: |
-                      .primary {
-                        font-size: 14px !important;
-                      }
-                      .secondary {
-                        font-size: 16px !important;
-                      }
-              - type: tile
-                entity: sensor.midea_portasplit_solltemperatur
-                name: Soll-Temperatur
-                icon: none
-                show_entity_picture: false
-                vertical: true
-                tap_action:
-                  action: none
-                features_position: bottom
-                card_mod:
-                  style:
-                    .: |
-                      ha-card {
-                        background: transparent !important;
-                        box-shadow: none !important;
-                        border: none !important;
-                        margin-top: 0px !important;
-                        margin-bottom: -4px !important;
-                      }
-                      ha-tile-icon {
-                        display: none !important;
-                      }
-                    ha-tile-info$: |
-                      .primary {
-                        font-size: 14px !important;
-                      }
-                      .secondary {
-                        font-size: 16px !important;
-                      }
-            grid_options:
-              columns: 8
-            visibility:
-              - condition: state
-                entity_id: input_boolean.status_midea_portasplit
-                state:
-                  - 'on'
-          - square: false
-            type: grid
-            columns: 5
-            cards:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    }
               - type: tile
                 entity: input_number.heizung_temperatur_minimum
-                name: Minimum
+                name: ''
                 icon: none
                 vertical: true
                 tap_action:
                   action: none
                 features_position: bottom
                 card_mod:
-                  style:
-                    .: |
-                      ha-card {
-                        height: 65px !important;
-                        min-height: 65px !important;
-                        padding: 2px !important;
-                        background: transparent !important;
-                        box-shadow: none !important;
-                        border: none !important;
-                      }
-                      ha-tile-icon {
-                        display: none !important;
-                      }
-                    ha-tile-info$: |
-                      .primary, .secondary {
-                        font-size: 14px !important;
-                      }
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                    }
+                    ha-tile-icon { display: none !important; }
+              - type: tile
+                entity: sensor.heizung_anzahl_temperatur_minimum
+                name: ''
+                icon: none
+                vertical: true
+                tap_action:
+                  action: none
+                features_position: bottom
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                    }
+                    ha-tile-icon { display: none !important; }
+            card_mod:
+              style: |
+                :host {
+                  --grid-card-gap: 4px;
+                  margin-top: -8px !important;
+                  margin-bottom: -8px !important;
+                }
+          - square: false
+            type: grid
+            columns: 3
+            cards:
+              - type: markdown
+                content: |2
+                    {{ state_attr('input_number.heizung_temperatur_modus_abwesend', 'friendly_name')
+                     | replace('Heizung', ' ') 
+                     | replace('Temperatur', ' ') }}
+                text_only: true
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    }
               - type: tile
                 entity: input_number.heizung_temperatur_modus_abwesend
-                name: Abwesend
+                name: ''
                 icon: none
                 vertical: true
                 tap_action:
                   action: none
                 features_position: bottom
                 card_mod:
-                  style:
-                    .: |
-                      ha-card {
-                        height: 65px !important;
-                        min-height: 65px !important;
-                        padding: 2px !important;
-                        background: transparent !important;
-                        box-shadow: none !important;
-                        border: none !important;
-                      }
-                      ha-tile-icon {
-                        display: none !important;
-                      }
-                    ha-tile-info$: |
-                      .primary, .secondary {
-                        font-size: 14px !important;
-                      }
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                    }
+                    ha-tile-icon { display: none !important; }
               - type: tile
-                entity: input_number.heizung_temperatur_abgesenkt_stufe_2
-                name: Senkung 2
+                entity: sensor.heizung_anzahl_temperatur_modus_abwesend
+                name: ''
                 icon: none
                 vertical: true
                 tap_action:
                   action: none
                 features_position: bottom
                 card_mod:
-                  style:
-                    .: |
-                      ha-card {
-                        height: 65px !important;
-                        min-height: 65px !important;
-                        padding: 2px !important;
-                        background: transparent !important;
-                        box-shadow: none !important;
-                        border: none !important;
-                      }
-                      ha-tile-icon {
-                        display: none !important;
-                      }
-                    ha-tile-info$: |
-                      .primary, .secondary {
-                        font-size: 14px !important;
-                      }
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                    }
+                    ha-tile-icon { display: none !important; }
+            card_mod:
+              style: |
+                :host {
+                  --grid-card-gap: 4px;
+                  margin-top: -8px !important;
+                  margin-bottom: -8px !important;
+                }
+          - square: false
+            type: grid
+            columns: 3
+            cards:
+              - type: markdown
+                content: |2
+                    {{ state_attr('input_number.heizung_temperatur_abgesenkt_stufe_1', 'friendly_name')
+                     | replace('Heizung', ' ') 
+                     | replace('Temperatur', ' ') }}
+                text_only: true
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    }
               - type: tile
                 entity: input_number.heizung_temperatur_abgesenkt_stufe_1
-                name: Senkung 1
+                name: ''
                 icon: none
                 vertical: true
                 tap_action:
                   action: none
                 features_position: bottom
                 card_mod:
-                  style:
-                    .: |
-                      ha-card {
-                        height: 65px !important;
-                        min-height: 65px !important;
-                        padding: 2px !important;
-                        background: transparent !important;
-                        box-shadow: none !important;
-                        border: none !important;
-                      }
-                      ha-tile-icon {
-                        display: none !important;
-                      }
-                    ha-tile-info$: |
-                      .primary, .secondary {
-                        font-size: 14px !important;
-                      }
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                    }
+                    ha-tile-icon { display: none !important; }
+              - type: tile
+                entity: sensor.heizung_anzahl_temperatur_abgesenkt_stufe_1
+                name: ''
+                icon: none
+                vertical: true
+                tap_action:
+                  action: none
+                features_position: bottom
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                    }
+                    ha-tile-icon { display: none !important; }
+            card_mod:
+              style: |
+                :host {
+                  --grid-card-gap: 4px;
+                  margin-top: -8px !important;
+                  margin-bottom: -8px !important;
+                }
+          - square: false
+            type: grid
+            columns: 3
+            cards:
+              - type: markdown
+                content: |2
+                    {{ state_attr('input_number.heizung_temperatur_abgesenkt_stufe_2', 'friendly_name')
+                     | replace('Heizung', ' ') 
+                     | replace('Temperatur', ' ') }}
+                text_only: true
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    }
+              - type: tile
+                entity: input_number.heizung_temperatur_abgesenkt_stufe_2
+                name: ''
+                icon: none
+                vertical: true
+                tap_action:
+                  action: none
+                features_position: bottom
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                    }
+                    ha-tile-icon { display: none !important; }
+              - type: tile
+                entity: sensor.heizung_anzahl_temperatur_abgesenkt_stufe_2
+                name: ''
+                icon: none
+                vertical: true
+                tap_action:
+                  action: none
+                features_position: bottom
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                    }
+                    ha-tile-icon { display: none !important; }
+            card_mod:
+              style: |
+                :host {
+                  --grid-card-gap: 4px;
+                  margin-top: -8px !important;
+                  margin-bottom: -8px !important;
+                }
+          - square: false
+            type: grid
+            columns: 3
+            cards:
+              - type: markdown
+                content: |2
+                    {{ state_attr('input_number.heizung_temperatur_standard', 'friendly_name')
+                     | replace('Heizung', ' ') 
+                     | replace('Temperatur', ' ') }}
+                text_only: true
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    }
               - type: tile
                 entity: input_number.heizung_temperatur_standard
-                name: Standard
+                name: ''
                 icon: none
                 vertical: true
                 tap_action:
                   action: none
                 features_position: bottom
                 card_mod:
-                  style:
-                    .: |
-                      ha-card {
-                        height: 65px !important;
-                        min-height: 65px !important;
-                        padding: 2px !important;
-                        background: transparent !important;
-                        box-shadow: none !important;
-                        border: none !important;
-                      }
-                      ha-tile-icon {
-                        display: none !important;
-                      }
-                    ha-tile-info$: |
-                      .primary, .secondary {
-                        font-size: 14px !important;
-                      }
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                    }
+                    ha-tile-icon { display: none !important; }
+              - type: tile
+                entity: sensor.heizung_anzahl_temperatur_standard
+                name: ''
+                icon: none
+                vertical: true
+                tap_action:
+                  action: none
+                features_position: bottom
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                    }
+                    ha-tile-icon { display: none !important; }
+            card_mod:
+              style: |
+                :host {
+                  --grid-card-gap: 4px;
+                  margin-top: -8px !important;
+                  margin-bottom: -8px !important;
+                }
+          - square: false
+            type: grid
+            columns: 3
+            cards:
+              - type: markdown
+                content: Ungültiger Wert
+                text_only: true
+                card_mod:
+                  style: |
+                    ha-card {
+                      {% set a = states('sensor.heizung_anzahl_temperatur_ungultig') | int(0) %}
+                      background: {{ '#E74C3C' if a > 0 else 'transparent' }} !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    }
+              - type: markdown
+                content: " "
+                text_only: true
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    }
+              - type: tile
+                entity: sensor.heizung_anzahl_temperatur_ungultig
+                name: ''
+                icon: none
+                vertical: true
+                tap_action:
+                  action: none
+                features_position: bottom
+                card_mod:
+                  style: |
+                    ha-card {
+                      {% set a = states('sensor.heizung_anzahl_temperatur_ungultig') | int(0) %}
+                      background: {{ '#E74C3C' if a > 0 else 'transparent' }} !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                    }
+                    ha-tile-icon { display: none !important; }
+            card_mod:
+              style: |
+                :host {
+                  --grid-card-gap: 4px;
+                  margin-top: -8px !important;
+                  margin-bottom: -8px !important;
+                }
       - type: grid
         cards:
           - type: custom:easy-floorplan-card
@@ -2664,7 +2730,7 @@ views:
               - type: markdown
                 content: |2
                     {{ state_attr('sensor.heizung_raum_beispiel_1_local_temperature', 'friendly_name')
-                     | default('Raum Beispiel 1', true)
+                     | default('Person 4', true)
                      | replace('Heizung_', ' ')
                      | replace('Temperatur', ' ') }}
                 text_only: true
@@ -2743,7 +2809,7 @@ views:
               - type: markdown
                 content: |2
                     {{ state_attr('sensor.heizung_raum_beispiel_2_local_temperature', 'friendly_name')
-                     | default('Raum Beispiel 2', true)
+                     | default('Person 3', true)
                      | replace('Heizung_', ' ')
                      | replace('Temperatur', ' ') }}
                 text_only: true
@@ -2822,7 +2888,7 @@ views:
               - type: markdown
                 content: |2
                     {{ state_attr('sensor.heizung_raum_beispiel_3_local_temperature', 'friendly_name')
-                     | default('Raum Beispiel 3', true)
+                     | default('Person 5', true)
                      | replace('Heizung_', ' ')
                      | replace('Temperatur', ' ') }}
                 text_only: true
@@ -3363,6 +3429,212 @@ views:
             wallOpacity: 1
           - square: false
             type: grid
+            columns: 3
+            cards:
+              - type: tile
+                entity: input_boolean.status_heizung
+                name: Heizung
+                icon: none
+                show_entity_picture: false
+                vertical: true
+                tap_action:
+                  action: toggle
+                features_position: bottom
+                card_mod:
+                  style:
+                    .: |
+                      ha-card {
+                        {% if states('input_boolean.status_heizung') == 'on' %}
+                          background: #F4D03F !important;
+                        {% else %}
+                          background: transparent !important;
+                        {% endif %}
+                        box-shadow: none !important;
+                        border: none !important;
+                        margin-top: 0px !important;
+                        margin-bottom: -4px !important;
+                      }
+                      ha-tile-icon {
+                        display: none !important;
+                      }
+                    ha-tile-info$: |
+                      .primary {
+                        font-size: 14px !important;
+                        {% if states('input_boolean.status_heizung') == 'on' %}
+                          color: black !important;
+                        {% endif %}
+                      }
+                      .secondary {
+                        font-size: 16px !important;
+                        {% if states('input_boolean.status_heizung') == 'on' %}
+                          color: black !important;
+                        {% endif %}
+                      }
+              - type: tile
+                entity: input_boolean.status_heizung_enlueftungsmodus
+                name: Entlüftungsmodus
+                icon: none
+                show_entity_picture: false
+                vertical: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+                features_position: bottom
+                card_mod:
+                  style:
+                    .: |
+                      ha-card {
+                        {% if states('input_boolean.status_heizung_enlueftungsmodus') == 'on' %}
+                          background: #E74C3C !important;
+                        {% else %}
+                          background: transparent !important;
+                        {% endif %}
+                        box-shadow: none !important;
+                        border: none !important;
+                        margin-top: 0px !important;
+                        margin-bottom: -4px !important;
+                      }
+                      ha-tile-icon {
+                        display: none !important;
+                      }
+                    ha-tile-info$: |
+                      .primary {
+                        font-size: 14px !important;
+                        color: white !important;
+                      }
+                      .secondary {
+                        font-size: 16px !important;
+                        color: white !important;
+                      }
+          - square: false
+            type: grid
+            columns: 1
+            cards:
+              - type: tile
+                entity: input_select.option_midea_portasplit
+                name: Midea Portasplit
+                icon: none
+                show_entity_picture: false
+                vertical: true
+                tap_action:
+                  action: perform-action
+                  perform_action: input_select.select_next
+                  target:
+                    entity_id: input_select.option_midea_portasplit
+                  data:
+                    cycle: true
+                features_position: bottom
+                card_mod:
+                  style:
+                    .: |
+                      ha-card {
+                        {% if states('input_select.option_midea_portasplit') == 'Demontiert' %}
+                          background: #9E9E9E !important;
+                        {% elif states('input_boolean.status_midea_portasplit') == 'on' %}
+                          background: #F4D03F !important;
+                        {% else %}
+                          background: transparent !important;
+                        {% endif %}
+                        box-shadow: none !important;
+                        border: none !important;
+                        margin-top: 0px !important;
+                        margin-bottom: -4px !important;
+                      }
+                      ha-tile-icon {
+                        display: none !important;
+                      }
+                    ha-tile-info$: |
+                      .primary {
+                        font-size: 14px !important;
+                        {% if states('input_boolean.status_midea_portasplit') == 'on' %}
+                          color: black !important;
+                        {% endif %}
+                      }
+                      .secondary {
+                        font-size: 16px !important;
+                        {% if states('input_boolean.status_midea_portasplit') == 'on' %}
+                          color: black !important;
+                        {% endif %}
+                      }
+            grid_options:
+              columns: 4
+          - square: false
+            type: grid
+            columns: 2
+            cards:
+              - type: tile
+                entity: sensor.klimaanlage_portasplit_innentemperatur
+                name: Ist-Temperatur
+                icon: none
+                show_entity_picture: false
+                vertical: true
+                tap_action:
+                  action: none
+                features_position: bottom
+                card_mod:
+                  style:
+                    .: |
+                      ha-card {
+                        background: transparent !important;
+                        box-shadow: none !important;
+                        border: none !important;
+                        margin-top: 0px !important;
+                        margin-bottom: -4px !important;
+                      }
+                      ha-tile-icon {
+                        display: none !important;
+                      }
+                    ha-tile-info$: |
+                      .primary {
+                        font-size: 14px !important;
+                      }
+                      .secondary {
+                        font-size: 16px !important;
+                      }
+              - type: tile
+                entity: sensor.midea_portasplit_solltemperatur
+                name: Soll-Temperatur
+                icon: none
+                show_entity_picture: false
+                vertical: true
+                tap_action:
+                  action: none
+                features_position: bottom
+                card_mod:
+                  style:
+                    .: |
+                      ha-card {
+                        background: transparent !important;
+                        box-shadow: none !important;
+                        border: none !important;
+                        margin-top: 0px !important;
+                        margin-bottom: -4px !important;
+                      }
+                      ha-tile-icon {
+                        display: none !important;
+                      }
+                    ha-tile-info$: |
+                      .primary {
+                        font-size: 14px !important;
+                      }
+                      .secondary {
+                        font-size: 16px !important;
+                      }
+            grid_options:
+              columns: 8
+            visibility:
+              - condition: state
+                entity_id: input_boolean.status_midea_portasplit
+                state:
+                  - 'on'
+          - type: heading
+            icon: ''
+            heading_style: title
+            grid_options:
+              rows: 1
+          - square: false
+            type: grid
             columns: 5
             cards:
               - type: tile
@@ -3490,48 +3762,6 @@ views:
                         {% endif %}
                       }
               - type: tile
-                entity: input_select.raumklima_anwesenheit_person3
-                name: Person 3
-                icon: none
-                show_entity_picture: false
-                vertical: true
-                tap_action:
-                  action: perform-action
-                  perform_action: input_select.select_next
-                  target:
-                    entity_id: input_select.raumklima_anwesenheit_person3
-                  data:
-                    cycle: true
-                features_position: bottom
-                card_mod:
-                  style:
-                    .: |
-                      ha-card {
-                        {% if is_state('input_select.raumklima_anwesenheit_person3', 'Anwesend') %}
-                          background: #F4D03F !important;
-                        {% elif is_state('input_select.raumklima_anwesenheit_person3', 'Abwesend') %}
-                          background: #9E9E9E !important;
-                        {% else %}
-                          background: transparent !important;
-                        {% endif %}
-                        box-shadow: none !important;
-                        border: none !important;
-                        margin-top: 0px !important;
-                        margin-bottom: -4px !important;
-                      }
-                      ha-tile-icon {
-                        display: none !important;
-                      }
-                    ha-tile-info$: |
-                      .primary, .secondary {
-                        font-size: 14px !important;
-                        {% if is_state('input_select.raumklima_anwesenheit_person3', 'Automatik') %}
-                          color: white !important;
-                        {% else %}
-                          color: black !important;
-                        {% endif %}
-                      }
-              - type: tile
                 entity: input_select.raumklima_anwesenheit_person4
                 name: Person 4
                 icon: none
@@ -3568,6 +3798,48 @@ views:
                       .primary, .secondary {
                         font-size: 14px !important;
                         {% if is_state('input_select.raumklima_anwesenheit_person4', 'Automatik') %}
+                          color: white !important;
+                        {% else %}
+                          color: black !important;
+                        {% endif %}
+                      }
+              - type: tile
+                entity: input_select.raumklima_anwesenheit_person3
+                name: Person 3
+                icon: none
+                show_entity_picture: false
+                vertical: true
+                tap_action:
+                  action: perform-action
+                  perform_action: input_select.select_next
+                  target:
+                    entity_id: input_select.raumklima_anwesenheit_person3
+                  data:
+                    cycle: true
+                features_position: bottom
+                card_mod:
+                  style:
+                    .: |
+                      ha-card {
+                        {% if is_state('input_select.raumklima_anwesenheit_person3', 'Anwesend') %}
+                          background: #F4D03F !important;
+                        {% elif is_state('input_select.raumklima_anwesenheit_person3', 'Abwesend') %}
+                          background: #9E9E9E !important;
+                        {% else %}
+                          background: transparent !important;
+                        {% endif %}
+                        box-shadow: none !important;
+                        border: none !important;
+                        margin-top: 0px !important;
+                        margin-bottom: -4px !important;
+                      }
+                      ha-tile-icon {
+                        display: none !important;
+                      }
+                    ha-tile-info$: |
+                      .primary, .secondary {
+                        font-size: 14px !important;
+                        {% if is_state('input_select.raumklima_anwesenheit_person3', 'Automatik') %}
                           color: white !important;
                         {% else %}
                           color: black !important;
@@ -3655,7 +3927,7 @@ views:
                         display: none !important;
                       }
               - type: tile
-                entity: input_boolean.anwesend_person3
+                entity: input_boolean.anwesend_person5
                 icon: mdi:home
                 show_entity_picture: false
                 hide_state: true
@@ -3675,8 +3947,8 @@ views:
                       }
                       ha-tile-icon {
                         --tile-icon-color: {{
-                          '#4CAF50' if is_state('sensor.person3_anwesenheit_prufung', 'home')
-                          else '#F1C40F' if is_state('sensor.person3_anwesenheit_prufung', 'Home_Erweitert')
+                          '#4CAF50' if is_state('sensor.person5_anwesenheit_prufung', 'home')
+                          else '#F1C40F' if is_state('sensor.person5_anwesenheit_prufung', 'Home_Erweitert')
                           else '#9E9E9E'
                         }} !important;
                         --mdc-icon-size: 50px !important;
@@ -3732,7 +4004,7 @@ views:
                         display: none !important;
                       }
               - type: tile
-                entity: input_boolean.anwesend_person5
+                entity: input_boolean.anwesend_person3
                 icon: mdi:home
                 show_entity_picture: false
                 hide_state: true
@@ -3752,8 +4024,8 @@ views:
                       }
                       ha-tile-icon {
                         --tile-icon-color: {{
-                          '#4CAF50' if is_state('sensor.person5_anwesenheit_prufung', 'home')
-                          else '#F1C40F' if is_state('sensor.person5_anwesenheit_prufung', 'Home_Erweitert')
+                          '#4CAF50' if is_state('sensor.person3_anwesenheit_prufung', 'home')
+                          else '#F1C40F' if is_state('sensor.person3_anwesenheit_prufung', 'Home_Erweitert')
                           else '#9E9E9E'
                         }} !important;
                         --mdc-icon-size: 50px !important;

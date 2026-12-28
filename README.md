@@ -19,7 +19,7 @@ Dieses Repository dokumentiert den Aufbau meines Smart Homes mit Home Assistant.
 - [Backups](grundlagen/backups.md) – Backup-Strategie, zusätzliche Windows-Sicherung und Synchronisierung mit Proton Drive
 - [Dashboard](grundlagen/dashboard.md) – Übersicht der Dashboard-Ansichten und verwendeten Erweiterungen
 - [Dashboard – Netzwerk](grundlagen/dashboard_netzwerk.md) – Überwachung von Netzwerkgeräten, Freebox und Backup-Status
-- [Dashboard – Raumklima](grundlagen/dashboard-raumklima.md) – Grundrissdarstellung, Heizungszustände, Temperaturübertragung, Entlüftungsmodus sowie Anwesenheitsmodi und Anwesenheitsübersicht einschließlich Mittagspausenstatus
+- [Dashboard – Raumklima](grundlagen/dashboard-raumklima.md) – Grundrissdarstellung, Temperaturvorgaben mit Raumanzahl je Vorgabe, ungültige Steuerungszustände, Heizungszustände, Entlüftungsmodus und Anwesenheitsübersicht
 - [Dashboard – Solar](grundlagen/dashboard-solar.md) – Visualisierung der Zendure-Geräte, Leistungswerte und Energieflüsse
 - [Home-Assistant-Konfiguration](grundlagen/konfiguration.md) – Aufbau der `configuration.yaml`, YAML-Einbindungen, Home-Assistant-Packages und Frontend-Themes
 - [Raumklimasteuerung](grundlagen/raumklima.md) – Raumbezogene Heizungssteuerung mit Temperaturstufen, manuellen Anwesenheitsmodi, morgendlicher und mittagspausenbezogener Anwesenheit, Entlüftungsmodus, Fensterkontakten und Midea Portasplit
@@ -63,7 +63,7 @@ Dieses Repository dokumentiert den Aufbau meines Smart Homes mit Home Assistant.
 
 - [Dashboard](grundlagen/dashboard.md) – Allgemeiner Aufbau und Übersicht der Dashboard-Ansichten
 - [Dashboard – Netzwerk](grundlagen/dashboard_netzwerk.md) – Überwachung der Netzwerkgeräte und des Backup-Status
-- [Dashboard – Raumklima](grundlagen/dashboard-raumklima.md) – Darstellung und Bedienung der Raumklimasteuerung einschließlich Temperaturvorgaben, Entlüftungsmodus und Anwesenheitsübersicht
+- [Dashboard – Raumklima](grundlagen/dashboard-raumklima.md) – Darstellung und Bedienung der Raumklimasteuerung einschließlich Temperaturvorgaben mit Raumanzahl, Entlüftungsmodus und Anwesenheitsübersicht
 - [Dashboard – Solar](grundlagen/dashboard-solar.md) – Überwachung der Solaranlage mit Statusanzeigen, Wetterinformationen und Energieflussdiagramm
 
 **Automationen**
@@ -74,7 +74,7 @@ Dieses Repository dokumentiert den Aufbau meines Smart Homes mit Home Assistant.
 - [Aktualisierung Radar Anwesenheit Home](skripte/home-assistant/automationen/aktualisierung-radar-anwesenheit-home.yaml) – Aktualisiert den Radar-Anwesenheits-Helfer mit 1 beziehungsweise 30 Minuten Verzögerung
 - [Aktualisierung Status Home Office](skripte/home-assistant/automationen/aktualisierung-status-home-office.yaml) – Aktualisiert den Home-Office-Helfer anhand des WLAN-Geräte-Trackers eines Laptops
 - [Aktualisierung des Windows-Sicherungszeitstempels](skripte/home-assistant/automationen/aktualisierung-windows-sicherung-zeitstempel.yaml) – Aktualisiert den Zeitpunkt der letzten erfolgreichen Windows-Sicherung
-- [Heizung – Entlüftungsmodus (Beispiel)](../skripte/home-assistant/automationen/heizung-enlueftungsmodus.yaml) – Deaktiviert die mit dem Label `heizung` gruppierten Raumheizungsautomationen zum Entlüften, setzt die Thermostat-Solltemperaturen auf 30 °C und die Ventilöffnungsgrade auf 100 %; aktiviert die Raumsteuerungen beim Beenden wieder.
+- [Heizung – Entlüftungsmodus (Beispiel)](skripte/home-assistant/automationen/heizung-enlueftungsmodus.yaml) – Deaktiviert die mit dem Label `heizung` gruppierten Raumheizungsautomationen zum Entlüften, setzt die Thermostat-Solltemperaturen auf 30 °C und die Ventilöffnungsgrade auf 100 %; aktiviert die Raumsteuerungen beim Beenden wieder.
 - [Heizung – Geräteeinstellungen extern (Beispiel)](skripte/home-assistant/automationen/heizung-geraeteeinstellungen-extern_beispiel.yaml) – Beispiel zur Thermostatkonfiguration bei externer Temperaturmessung
 - [Heizung – Geräteeinstellungen intern (Beispiel)](skripte/home-assistant/automationen/heizung-geraeteeinstellungen-intern-beispiel.yaml) – Beispiel zur Thermostatkonfiguration bei interner Temperaturmessung
 - [Heizung – Raum (Beispiel)](skripte/home-assistant/automationen/heizung_raum_beispiel.yaml) – Beispiel einer raumbezogenen Heizungssteuerung
@@ -93,6 +93,7 @@ Dieses Repository dokumentiert den Aufbau meines Smart Homes mit Home Assistant.
 - [Backup-Anzeige](skripte/home-assistant/sensoren/backup_anzeige.yaml) – Template-Sensoren zur Darstellung der letzten erfolgreichen und der nächsten geplanten Home-Assistant-Sicherung sowie der letzten Windows-Sicherung
 - [Mobilgeräte – Anwesenheits- und Home-Office-Helfer](skripte/home-assistant/sensoren/mobilgeraete.yaml) – Anonymisierte Beispieldefinitionen der normalen, erweiterten, morgendlichen und mittagspausenbezogenen Anwesenheits-Helfer, des Radar-Helfers, eines Home-Office-Helfers und eines Anwesenheits-Prüfsensors
 - [Raumklimasteuerung](skripte/home-assistant/sensoren/raumklima.yaml) – Zentrale Heizungs-, Entlüftungs- und Midea-Helfer, drei raumbezogene Steuerungsbeispiele mit unterschiedlicher Berücksichtigung der Mittagspausen-Anwesenheit sowie die dynamische Solltemperatur der Midea Portasplit
+- [Raumklima – Dashboard-Anzeige](skripte/home-assistant/sensoren/raumklima_dashboard.yaml) – Template-Sensoren für Heizungs- und Fensterzustände sowie sechs aggregierte Sensoren zur Raumanzahl je Temperaturvorgabe und zu ungültigen Steuerungszuständen
 - [Solarsteuerung](skripte/home-assistant/sensoren/solarsteuerung.yaml) – Template-Sensoren und Helfer für Netzleistung, Hausverbrauch, PV-Leistung, Batteriewerte und dynamische AC-Leistungsverteilung
 - [Zendure MQTT-Reconnect](skripte/home-assistant/sensoren/zendure_mqtt_reconnect.yaml) – Anonymisiertes Shell-Command-Beispiel zur erneuten Übermittlung der MQTT-Konfiguration an ein Zendure-Gerät
 

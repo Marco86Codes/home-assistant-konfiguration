@@ -65,8 +65,8 @@ Die Klima-Ansicht dient der zentralen Darstellung und Bedienung der Raumklimaste
 Sie umfasst folgende Bereiche:
 
 - Grafische Grundrissdarstellung mit Raumtemperaturen, Heizungszuständen und Fensterkontakten.
-- Globale Aktivierung und Deaktivierung der Heizungssteuerung.
-- Anzeige der zentralen Temperaturvorgaben.
+- Zentrale Temperaturvorgaben mit Anzeige der Raumanzahl je Temperaturvorgabe und Erkennung ungültiger Steuerungszustände.
+- Globale Aktivierung und Deaktivierung der Heizungssteuerung sowie Bedienung des Entlüftungsmodus.
 - Betriebsmodus, Betriebsfreigabe und Temperaturen der Midea Portasplit.
 - Kontrolle der externen Temperaturübertragung an die Heizkörperthermostate.
 - Raumbezogene Anwesenheitsmodi sowie Anwesenheitsübersicht einschließlich Home-Office- und Mittagspausenstatus.
