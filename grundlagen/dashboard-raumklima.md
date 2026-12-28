@@ -56,7 +56,7 @@ Die Anzeige beschreibt damit den für diese Konfiguration relevanten Fensterzust
 
 ## Temperaturvorgaben und Raumanzahl
 
-Die zentralen Temperaturvorgaben werden in drei Spalten dargestellt: Name, Temperatur und Anzahl. Für jede der fünf Vorgaben zeigt ein zusätzlicher Template-Sensor, wie viele Raumsteuerungssensoren aktuell diese Temperaturvorgabe verwenden.
+Die zentralen Temperaturvorgaben werden in drei Spalten dargestellt: Name, Temperatur und Anzahl. Für jede der fünf Vorgaben zeigt ein zusätzlicher Template-Sensor, wie viele Heizkörperthermostate aktuell die entsprechende Solltemperatur melden. Grundlage ist das Attribut `temperature` der jeweiligen Climate-Entität.
 
 | Vorgabe | Temperatur-Entität | Anzahl-Sensor |
 | :--- | :--- | :--- |
@@ -66,9 +66,11 @@ Die zentralen Temperaturvorgaben werden in drei Spalten dargestellt: Name, Tempe
 | Abgesenkt Stufe 2 | `input_number.heizung_temperatur_abgesenkt_stufe_2` | `sensor.heizung_anzahl_temperatur_abgesenkt_stufe_2` |
 | Standard | `input_number.heizung_temperatur_standard` | `sensor.heizung_anzahl_temperatur_standard` |
 
-Die zusätzliche Anzeige „Ungültiger Wert“ verwendet `sensor.heizung_anzahl_temperatur_ungultig`. Sie zählt die Raumsteuerungssensoren, deren Zustand keiner der fünf definierten Temperaturvorgaben entspricht. Bei einem Wert größer als null werden Beschriftung und Zahlenwert rot hervorgehoben.
+Die zusätzliche Anzeige „Ungültiger Wert“ verwendet `sensor.heizung_anzahl_temperatur_ungueltig`. Sie zählt die Heizkörperthermostate, deren aktuell gemeldete Solltemperatur keiner der fünf definierten Temperaturvorgaben entspricht. Auch fehlende oder nicht verfügbare Temperaturwerte werden als ungültig gezählt. Bei einem Wert größer als null werden Beschriftung und Zahlenwert rot hervorgehoben.
 
-Die Zählsensoren befinden sich im separaten Package `raumklima_dashboard.yaml`. Die GitHub-Beispieldatei verwendet die drei anonymisierten Raumsteuerungssensoren aus `raumklima.yaml`. In der produktiven Konfiguration werden alle vorhandenen Raumsteuerungssensoren berücksichtigt.
+Die Zählsensoren befinden sich im separaten Package `raumklima_dashboard.yaml`. Sie werten direkt das Attribut `temperature` der Climate-Entitäten aus. Da die Übertragung der Temperaturvorgaben an die Heizkörperthermostate zeitverzögert erfolgt, ändern sich die Anzahlen erst nach der Übertragung. Dadurch stimmen die Werte mit den im Grundriss angezeigten Solltemperaturen überein.
+
+Die GitHub-Beispieldatei berücksichtigt die elf im Dashboard dargestellten Thermostat-Entitäten. In der eigenen Installation müssen alle zu berücksichtigenden Heizkörperthermostate in den sechs Zählsensoren enthalten sein.
 
 ## Globale Heizungssteuerung
 
@@ -166,7 +168,7 @@ Für weitere Räume können die Grundrisselemente, Messwertanzeigen und der Heiz
 
 ## Funktionsprüfung
 
-Nach Anpassungen der Ansicht sollten die Zuordnung der Messwerte, die Heizungsfarben, die Fensteranzeige in den unterschiedlichen Midea-Betriebsoptionen, die Sichtbarkeit der Solltemperaturen sowie die Anwesenheitsfarben einschließlich des Mittagspausen-Status geprüft werden. Zusätzlich sind die fünf Raumanzahl-Sensoren, die Summe der Raumzuordnungen und die rot markierte Anzeige bei ungültigen Werten zu kontrollieren. Auch die Bedienaktionen für den globalen Heizungsstatus, den Entlüftungsmodus und die Midea-Betriebsoption sollten geprüft werden.
+Nach Anpassungen der Ansicht sollten die Zuordnung der Messwerte, die Heizungsfarben, die Fensteranzeige in den unterschiedlichen Midea-Betriebsoptionen, die Sichtbarkeit der Solltemperaturen sowie die Anwesenheitsfarben einschließlich des Mittagspausen-Status geprüft werden. Zusätzlich sind die fünf Raumanzahl-Sensoren, die Übereinstimmung ihrer Werte mit den Solltemperaturen im Grundriss nach erfolgter Übertragung sowie die rot markierte Anzeige bei ungültigen Werten zu kontrollieren.Auch die Bedienaktionen für den globalen Heizungsstatus, den Entlüftungsmodus und die Midea-Betriebsoption sollten geprüft werden.
 
 ## 🔗 Verwendung & Verknüpfungen
 

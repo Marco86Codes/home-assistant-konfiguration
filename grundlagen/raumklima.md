@@ -375,9 +375,11 @@ Die Labels müssen in Home Assistant angelegt und den entsprechenden Automatione
 
 ## Dashboard-Anzeige
 
-Das separate Package `raumklima_dashboard.yaml` enthält Template-Sensoren für die Dashboard-Darstellung. Dazu gehören die Heizungszustände (`off`, `heat`, `idle`, `unknown`), der besondere Fensterkontakt der Portasplit sowie sechs aggregierte Sensoren zur Anzeige der Raumanzahl je Temperaturvorgabe und der nicht zugeordneten Steuerungszustände.
+Das separate Package `raumklima_dashboard.yaml` enthält Template-Sensoren für die Dashboard-Darstellung. Dazu gehören die Heizungszustände (`off`, `heat`, `idle`, `unknown`), der besondere Fensterkontakt der Portasplit sowie sechs aggregierte Sensoren zur Anzeige der Raumanzahl je Temperaturvorgabe und der ungültigen Solltemperaturen.
 
-Die fünf Anzahl-Sensoren zählen, wie viele Raumsteuerungssensoren aktuell jeweils einen der zentralen Temperaturhelfer zurückgeben. Der sechste Sensor ermittelt die Differenz zwischen der Gesamtzahl der berücksichtigten Räume und der Summe dieser fünf Kategorien. Diese Anzeigesensoren steuern keine Geräte. Sie sind von den eigentlichen Raumsteuerungssensoren zu unterscheiden, die `off` oder eine Temperatur-Entity-ID zurückgeben.
+Die fünf Anzahl-Sensoren vergleichen die aktuell in den Climate-Entitäten gemeldete Solltemperatur (`temperature`) mit den fünf zentralen Temperaturvorgaben. Sie zählen somit nicht mehr die berechnete Vorgabe der Raumsteuerungssensoren, sondern den an den Thermostaten hinterlegten Sollwert. Da die Übertragung der Temperaturvorgaben zeitverzögert erfolgt, werden die Anzahlen erst nach der Übertragung aktualisiert. Dadurch stimmen die Werte mit der Solltemperaturanzeige im Grundriss überein.
+
+Der sechste Sensor zählt die Thermostate, deren aktuell gemeldete Solltemperatur keiner der fünf Temperaturvorgaben entspricht oder nicht verfügbar ist. Diese Anzeigesensoren steuern keine Geräte. Die eigentlichen Raumsteuerungssensoren bleiben davon unabhängig und liefern weiterhin `off` oder eine Temperatur-Entity-ID zurück.
 
 ## Verhalten bei Neustart und Nichtverfügbarkeit
 
@@ -414,7 +416,7 @@ Die beiden Packages werden über die vorhandene Package-Einbindung geladen.
 - [Heizungsregelung – Ablaufdiagramm](ablaufdiagramme/heizungsregelung_ablaufdiagramm.pdf) – Grafische Übersicht der zentralen Heizungslogik und der ergänzenden Midea-Regelung
 - [Home-Assistant-Konfiguration](konfiguration.md) – Aufbau der `configuration.yaml`, YAML-Einbindungen, Home-Assistant-Packages und Frontend-Themes
 - [Integration Midea](../apps/midea.md) – Einrichtung und Einbindung der Midea Portasplit in Home Assistant
-- [Raumklima – Dashboard-Anzeige](../skripte/home-assistant/sensoren/raumklima_dashboard.yaml) – Template-Sensoren für Heizungs- und Fensterzustände sowie Raumanzahl je Temperaturvorgabe und ungültige Steuerungszustände
+- [Raumklima – Dashboard-Anzeige](skripte/home-assistant/sensoren/raumklima_dashboard.yaml) – Template-Sensoren für Heizungs- und Fensterzustände sowie sechs aggregierte Sensoren zur Raumanzahl anhand der aktuell an den Thermostaten gemeldeten Solltemperaturen und zur Erkennung ungültiger Werte
 - [Mobilgeräte – Anwesenheits- und Home-Office-Helfer](../skripte/home-assistant/sensoren/mobilgeraete.yaml) – Anonymisierte Beispieldefinitionen der normalen, erweiterten, morgendlichen und mittagspausenbezogenen Anwesenheits-Helfer, des Radar-Helfers, eines Home-Office-Helfers und eines Anwesenheits-Prüfsensors
 - [Raumklimasteuerung](../skripte/home-assistant/sensoren/raumklima.yaml) – Zentrale Heizungs- und Midea-Helfer, drei raumbezogene Steuerungsbeispiele mit unterschiedlicher Berücksichtigung der Mittagspausen-Anwesenheit sowie die dynamische Solltemperatur der Midea Portasplit
 - [Solarsteuerung](solarsteuerung.md) – Dynamische AC-Leistungsregelung und wetterabhängige Mindest-SoC-Steuerung

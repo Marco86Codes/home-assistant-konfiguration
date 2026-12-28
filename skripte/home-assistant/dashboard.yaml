@@ -1712,65 +1712,6 @@ views:
             cards:
               - type: markdown
                 content: |2
-                    {{ state_attr('input_number.heizung_temperatur_abgesenkt_stufe_1', 'friendly_name')
-                     | replace('Heizung', ' ') 
-                     | replace('Temperatur', ' ') }}
-                text_only: true
-                card_mod:
-                  style: |
-                    ha-card {
-                      background: transparent !important;
-                      box-shadow: none !important;
-                      border: none !important;
-                      display: flex;
-                      align-items: center;
-                      justify-content: center;
-                    }
-              - type: tile
-                entity: input_number.heizung_temperatur_abgesenkt_stufe_1
-                name: ''
-                icon: none
-                vertical: true
-                tap_action:
-                  action: none
-                features_position: bottom
-                card_mod:
-                  style: |
-                    ha-card {
-                      background: transparent !important;
-                      box-shadow: none !important;
-                      border: none !important;
-                    }
-                    ha-tile-icon { display: none !important; }
-              - type: tile
-                entity: sensor.heizung_anzahl_temperatur_abgesenkt_stufe_1
-                name: ''
-                icon: none
-                vertical: true
-                tap_action:
-                  action: none
-                features_position: bottom
-                card_mod:
-                  style: |
-                    ha-card {
-                      background: transparent !important;
-                      box-shadow: none !important;
-                      border: none !important;
-                    }
-                    ha-tile-icon { display: none !important; }
-            card_mod:
-              style: |
-                :host {
-                  --grid-card-gap: 4px;
-                  margin-top: -8px !important;
-                  margin-bottom: -8px !important;
-                }
-          - square: false
-            type: grid
-            columns: 3
-            cards:
-              - type: markdown
-                content: |2
                     {{ state_attr('input_number.heizung_temperatur_abgesenkt_stufe_2', 'friendly_name')
                      | replace('Heizung', ' ') 
                      | replace('Temperatur', ' ') }}
@@ -1803,6 +1744,65 @@ views:
                     ha-tile-icon { display: none !important; }
               - type: tile
                 entity: sensor.heizung_anzahl_temperatur_abgesenkt_stufe_2
+                name: ''
+                icon: none
+                vertical: true
+                tap_action:
+                  action: none
+                features_position: bottom
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                    }
+                    ha-tile-icon { display: none !important; }
+            card_mod:
+              style: |
+                :host {
+                  --grid-card-gap: 4px;
+                  margin-top: -8px !important;
+                  margin-bottom: -8px !important;
+                }
+          - square: false
+            type: grid
+            columns: 3
+            cards:
+              - type: markdown
+                content: |2
+                    {{ state_attr('input_number.heizung_temperatur_abgesenkt_stufe_1', 'friendly_name')
+                     | replace('Heizung', ' ') 
+                     | replace('Temperatur', ' ') }}
+                text_only: true
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    }
+              - type: tile
+                entity: input_number.heizung_temperatur_abgesenkt_stufe_1
+                name: ''
+                icon: none
+                vertical: true
+                tap_action:
+                  action: none
+                features_position: bottom
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                    }
+                    ha-tile-icon { display: none !important; }
+              - type: tile
+                entity: sensor.heizung_anzahl_temperatur_abgesenkt_stufe_1
                 name: ''
                 icon: none
                 vertical: true
